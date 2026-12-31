@@ -1,0 +1,41 @@
+name: Package Frozen Crystal
+on:
+  push:
+    paths: ['.github/workflows/package.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify original package and extract artwork
+        run: |
+          curl -fLsS --retry 3 https://repo.nexusjb.com/debs/com.ultrateam.frozencrystal_1.1.2_iphoneos-arm64.deb -o /tmp/theme.deb
+          echo "9e30c017fac05e4addf200a9ed201b4cab1aedd07e4631b46f3c3803829b0138  /tmp/theme.deb" | sha256sum -c -
+          dpkg-deb -x /tmp/theme.deb /tmp/art
+          python3 - <<'PY'
+          import json, re, zipfile, pathlib
+          root = pathlib.Path('/tmp/art/var/jb/Library/Themes/Frozen Crystal.theme/IconBundles')
+          with zipfile.ZipFile('FrozenCrystal.zip','w') as archive:
+              for icon in sorted(root.glob('*-large.png')):
+                  name = icon.name[:-10]
+                  if re.fullmatch(r'[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+',name):
+                      archive.write(icon, name+'.png')
+          with zipfile.ZipFile('FrozenCrystal.zip') as archive:
+              assert len(set(n.lower() for n in archive.namelist())) == 1084
+              assert archive.testzip() is None
+              pathlib.Path('preview.png').write_bytes(archive.read('com.facebook.Facebook.png'))
+          theme = dict(name='Frozen Crystal',description='Ultra Team • 1.084 biểu tượng ứng dụng phong cách băng tuyết',url='FrozenCrystal.zip',preview='preview.png',version='1.1.2')
+          pathlib.Path('icon-themes.json').write_text(json.dumps([theme],indent=2,ensure_ascii=False)+'\n')
+          PY
+      - name: Publish Samae index and icons
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add FrozenCrystal.zip preview.png icon-themes.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish Frozen Crystal 1.1.2 by Ultra Team for Samae"
+          git push origin HEAD:main

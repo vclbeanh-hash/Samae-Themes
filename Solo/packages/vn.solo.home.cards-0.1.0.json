@@ -1,0 +1,91 @@
+{
+ "id": "vn.solo.home.cards",
+ "name": "Solo Việt",
+ "version": "0.1.0",
+ "author": "Solo Việt • Bản cộng đồng",
+ "description": "Vuốt ngang giữa đồng hồ, lịch tuần và lời nhắc tự nhập. Bản dựng lại giao diện, chưa có Dock dọc hoặc điều khiển nhạc. Thử nghiệm cho iPhone dọc.",
+ "section": "Màn hình chính",
+ "prefs": [
+  {
+   "kind": "note",
+   "title": "Dùng Dải gọn trước. Nếu chọn Thẻ lớn, hãy chừa trống hàng đầu của các trang để tránh che biểu tượng."
+  },
+  {
+   "key": "size",
+   "kind": "choice",
+   "title": "Bố cục",
+   "options": [
+    "Dải gọn",
+    "Thẻ lớn"
+   ],
+   "default": "Dải gọn"
+  },
+  {
+   "key": "page",
+   "kind": "choice",
+   "title": "Trang đầu",
+   "options": [
+    "Đồng hồ",
+    "Lịch",
+    "Lời nhắc"
+   ],
+   "default": "Đồng hồ"
+  },
+  {
+   "key": "offset",
+   "kind": "slider",
+   "title": "Dịch xuống (điểm)",
+   "min": 0,
+   "max": 160,
+   "step": 2,
+   "default": 0
+  },
+  {
+   "key": "glass",
+   "kind": "switch",
+   "title": "Nền kính mờ",
+   "default": true
+  },
+  {
+   "key": "ice",
+   "kind": "switch",
+   "title": "Màu băng tuyết",
+   "default": true
+  },
+  {
+   "key": "analog",
+   "kind": "switch",
+   "title": "Mặt đồng hồ kim trên Thẻ lớn",
+   "default": true
+  },
+  {
+   "key": "seconds",
+   "kind": "switch",
+   "title": "Hiện giây",
+   "default": false
+  },
+  {
+   "key": "bounce",
+   "kind": "switch",
+   "title": "Hiệu ứng nảy khi vuốt thẻ",
+   "default": true
+  },
+  {
+   "key": "cycle",
+   "kind": "switch",
+   "title": "Tự luân phiên sau 15 giây",
+   "default": false
+  },
+  {
+   "key": "message",
+   "kind": "text",
+   "title": "Lời nhắc trên màn hình",
+   "default": "Chúc anh một ngày thật vui!"
+  },
+  {
+   "kind": "note",
+   "title": "Thẻ dùng giờ trên máy. Lời nhắc chỉ hiển thị văn bản, không đặt báo thức. Tắt Solo Việt để gỡ thẻ."
+  }
+ ],
+ "script": "// Solo Việt. Home-screen cards for the JinSB 2.2.1 UI scripting interface.\n// Standalone implementation. No hooks, app data, network or persistent layout writes.\n(function(){\n 'use strict';\n const TAG=170319231, DAYS=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'];\n const pad=n=>('0'+n).slice(-2);\n const get=(k,d)=>{let x=pref(k); return x==null?d:x;};\n const flag=(k,d)=>{let x=get(k,d);return x===true||x===1||x==='1'||x==='true';};\n let active=true, model=null, stop=null, serial=0;\n function cleanup(){\n   if(stop){stop();stop=null;}\n   const old=model;model=null;\n   if(old && old.panel)old.panel.removeFromSuperview();\n }\n function update(m,now){\n   const h=now.getHours(), min=now.getMinutes(), day=now.getDate(), dow=now.getDay();\n   const t=pad(h)+':'+pad(min)+(m.seconds?':'+pad(now.getSeconds()):'');\n   if(m.t!==t){m.time.setText_(t);m.t=t;\n     if(m.hands){\n       const angles=[(h%12+min/60)/12,min/60,now.getSeconds()/60];\n       m.hands.forEach((hand,i)=>{\n         const a=angles[i]*Math.PI*2,c=Math.cos(a),s=Math.sin(a);\n         hand.setTransform_([c,s,-s,c,0,0]);\n       });\n     }}\n   const minute=h*60+min;\n   if(m.progress && minute!==m.minute){\n     m.progress.setFrame_([0,0,Math.max(2,m.span*minute/1440),3]);m.minute=minute;\n   }\n   const key=now.toDateString();\n   if(key===m.day)return;\n   const month=now.getMonth()+1;\n   m.date.setText_(DAYS[dow]+', '+pad(day)+'/'+pad(month));\n   if(m.hello)m.hello.setText_('THÁNG '+month+'  /  '+now.getFullYear());\n   const index=(dow+6)%7;\n   m.week.forEach((cell,i)=>{\n     let d=new Date(now.getFullYear(),month-1,day-index+i,12);\n     cell.label.setText_((m.big?'':cell.name+' ')+d.getDate());\n     cell.view.setBackgroundColor_(i===index?m.accent:m.clear);\n     cell.label.setTextColor_(i===index?m.ink:m.white);\n   });\n   m.day=key;\n }\n function mount(root,b){\n   const big=get('size','Dải gọn')==='Thẻ lớn', W=Math.floor(b[2]), H=big?94:26;\n   const safe=root.safeAreaInsets(), top=Math.max(Number(safe&&safe[0])||0,device.height>=852?59:44);\n   const y=top+Math.max(0,Math.min(160,Number(get('offset',0))||0));\n   const w=W-(big?36:72), r=big?26:13;\n   const color=(a,c,d,e)=>cls('UIColor').colorWithRed_green_blue_alpha_(a,c,d,e);\n   const white=color(1,1,1,1),ink=color(.025,.08,.15,1),clear=cls('UIColor').clearColor();\n   const accent=flag('ice',true)?color(.56,.89,1,1):color(1,.82,.5,1);\n   const old=root.viewWithTag_(TAG);if(old)old.removeFromSuperview();\n   function view(type,frame,parent){\n     const v=cls(type).alloc().initWithFrame_(frame);\n     if(parent)parent.addSubview_(v);return v;\n   }\n   function label(p,frame,text,pt,weight,fg,align){\n     const v=view('UILabel',frame,p);\n     v.setText_(text); v.setTextColor_(fg);v.setTextAlignment_(align);\n     v.setFont_(cls('UIFont').systemFontOfSize_weight_(pt,weight));\n     v.setAdjustsFontSizeToFitWidth_(true);v.setMinimumScaleFactor_(.65);return v;\n   }\n   const panel=view('UIView',[(W-w)/2,y,w,H]);\n   const m={panel,big,accent,white,ink,clear,week:[],seconds:flag('seconds',false),cycle:flag('cycle',false),last:Date.now()};\n   model=m;\n   panel.setTag_(TAG);panel.setClipsToBounds_(true);panel.layer().setCornerRadius_(r);\n   panel.setBackgroundColor_(color(.025,.075,.15,.84));\n   if(flag('glass',true)){\n     const blur=cls('UIBlurEffect').effectWithStyle_(2);\n     const bg=cls('UIVisualEffectView').alloc().initWithEffect_(blur);\n     bg.setFrame_([0,0,w,H]);bg.setUserInteractionEnabled_(false);panel.addSubview_(bg);\n     panel.setBackgroundColor_(color(.03,.09,.18,.34));\n   }\n   const scroll=view('UIScrollView',[0,0,w,H],panel);m.scroll=scroll;\n   scroll.setContentInsetAdjustmentBehavior_(2);scroll.setPagingEnabled_(true);\n   scroll.setBounces_(flag('bounce',true));scroll.setShowsHorizontalScrollIndicator_(false);\n   scroll.setShowsVerticalScrollIndicator_(false);scroll.setContentSize_([w*3,H]);\n   const a=view('UIView',[0,0,w,H],scroll), cal=view('UIView',[w,0,w,H],scroll), note=view('UIView',[2*w,0,w,H],scroll);\n   const dial=big && flag('analog',true);\n   if(dial){\n     const face=view('UIView',[14,9,64,64],a);\n     face.setBackgroundColor_(color(.93,.98,1,.96));face.layer().setCornerRadius_(32);\n     for(let i=0;i<12;i++){\n       const ang=i*Math.PI/6,r=i%3===0?2:1;\n       const mark=view('UIView',[32+27*Math.sin(ang)-r,32-27*Math.cos(ang)-r,2*r,2*r],face);\n       mark.setBackgroundColor_(ink);mark.layer().setCornerRadius_(r);\n     }\n     m.hands=[];\n     for(const len of (m.seconds?[15,23,26]:[15,23])){\n       const bar=view('UIView',[0,0,64,64],face),w0=len===15?4:len===23?2.5:1.5;\n       const line=view('UIView',[32-w0/2,32-len,w0,len+3],bar);\n       line.setBackgroundColor_(len===26?color(.98,.26,.13,1):ink);\n       line.layer().setCornerRadius_(w0/2);m.hands.push(bar);\n     }\n     const pin=view('UIView',[29,29,6,6],face);pin.layer().setCornerRadius_(3);pin.setBackgroundColor_(ink);\n   }\n   const split=Math.round(w*(dial ? .59 : .49));\n   m.time=label(a,dial?[86,9,split-90,62]:big?[17,9,split-14,60]:[13,0,split-13,H],'',dial?(m.seconds?24:31):big?43:16,.34,white,0);\n   m.date=label(a,big?[split+2,32,w-split-19,28]:[split,0,w-split-12,H],'',big?18:13,.21,big?white:accent,2);\n   if(big){\n     m.hello=label(a,[split,15,w-split-17,18],'',12,.45,accent,2);\n     m.span=w-40;\n     const track=view('UIView',[20,73,m.span,3],a);track.setBackgroundColor_(color(1,1,1,.18));\n     m.progress=view('UIView',[0,0,2,3],track);m.progress.setBackgroundColor_(accent);\n   }\n   const step=(w-20)/7;\n   ['T2','T3','T4','T5','T6','T7','CN'].forEach((name,i)=>{\n     const x=10+i*step;\n     if(big)label(cal,[x,11,step,20],name,13,.2,accent,1);\n     const cell=view('UIView',[x+1,big?35:3,step-2,big?42:20],cal);\n     cell.layer().setCornerRadius_(big?15:10);\n     const l=label(cell,[0,0,step-2,big?42:20],'',big?20:11,.32,white,1);\n     m.week.push({name,label:l,view:cell});\n   });\n   const msg=String(get('message','Chúc anh một ngày thật vui!')).slice(0,100);\n   if(big)label(note,[20,9,w-40,20],'LỜI NHẮC',12,.5,accent,0);\n   const line=label(note,big?[20,29,w-40,52]:[12,0,w-24,H],msg,big?19:14,.24,white,big?0:1);\n   if(big)line.setNumberOfLines_(2);\n   const page=Math.max(0,['Đồng hồ','Lịch','Lời nhắc'].indexOf(get('page','Đồng hồ')));\n   scroll.setContentOffset_([page*w,0]);update(m,new Date());\n   root.addSubview_(panel);whenGone(panel,'setHidden:',1);\n   log('Solo Việt • '+w+' × '+H+' • vuốt ngang để xem lịch');\n   stop=every(1,()=>{\n     if(!active||model!==m)return;\n     try{\n       const now=new Date();update(m,now);\n       if(m.cycle && now.getTime()-m.last>=15000 && !scroll.isDragging() && !scroll.isDecelerating()){\n         const i=Math.round(scroll.contentOffset()[0]/w);\n         scroll.setContentOffset_animated_([((i+1)%3)*w,0],true);m.last=now.getTime();\n       }\n     }catch(e){cleanup();log('Solo Việt • đã dừng thẻ: '+e);}\n   });\n }\n function refresh(){\n   const id=++serial;cleanup();if(!active)return;\n   function attempt(n){\n     if(id!==serial||!active)return;\n     try{\n       for(const v of views('SBRootFolderView')){\n         const b=v.bounds();\n         if(v.window() && b && b[2]>=310 && b[2]<=500 && b[3]>b[2]){\n           mount(v,b);return;\n         }\n       }\n       if(n<4)after(2,()=>attempt(n+1));\n       else log('Solo Việt • chưa tìm thấy màn hình chính dọc. Về Home rồi bật lại.');\n     }catch(e){cleanup();log('Solo Việt • không tạo được thẻ: '+e);}\n   }\n   attempt(0);\n }\n onSwitch(on=>{active=!!on;refresh();});\n onPrefs(()=>{const id=++serial;after(.35,()=>{if(active&&serial===id)refresh();});});\n refresh();\n})();\n"
+}

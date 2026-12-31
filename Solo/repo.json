@@ -1,0 +1,16 @@
+{
+ "name": "Solo Việt • Bản thử",
+ "description": "Tiện ích màn hình chính bằng tiếng Việt dành cho JinSB 2.2.1.",
+ "packages": [
+  {
+   "id": "vn.solo.home.cards",
+   "name": "Solo Việt",
+   "version": "0.1.0",
+   "author": "Solo Việt • Bản cộng đồng",
+   "description": "Vuốt ngang giữa đồng hồ, lịch tuần và lời nhắc tự nhập. Bản dựng lại giao diện, chưa có Dock dọc hoặc điều khiển nhạc. Thử nghiệm cho iPhone dọc.",
+   "section": "Màn hình chính",
+   "file": "packages/vn.solo.home.cards-0.1.0.json",
+   "sha256": "10eec8340f812e15a784bcb200f624c859dda5f844835bc7b89fe6531f252028"
+  }
+ ]
+}

@@ -24,18 +24,25 @@ jobs:
                   name = icon.name[:-10]
                   if re.fullmatch(r'[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+',name):
                       archive.write(icon, name+'.png')
+              archive.write(root/'com.zhiliaoapp.musically-large.png', 'com.ss.iphone.ugc.Ame.png')
           with zipfile.ZipFile('FrozenCrystal.zip') as archive:
-              assert len(set(n.lower() for n in archive.namelist())) == 1084
+              assert len(set(n.lower() for n in archive.namelist())) == 1085
               assert archive.testzip() is None
               pathlib.Path('preview.png').write_bytes(archive.read('com.facebook.Facebook.png'))
-          theme = dict(name='Frozen Crystal',description='Ultra Team • 1.084 biểu tượng ứng dụng phong cách băng tuyết',url='FrozenCrystal.zip',preview='preview.png',version='1.1.2')
-          pathlib.Path('icon-themes.json').write_text(json.dumps([theme],indent=2,ensure_ascii=False)+'\n')
+          theme = dict(name='Frozen Crystal',description='Ultra Team • 1.084 icon và mã bổ sung cho TikTok Việt Nam',url='FrozenCrystal.zip',preview='preview.png',version='1.1.2-vn1')
+          ids = 'com.apple.mobilephone com.apple.Preferences com.apple.VoiceMemos com.google.Gmail com.google.Maps com.google.Drive com.google.ProjectFi ph.telegra.Telegraph com.burbn.instagram com.tigisoftware.Filza com.zhiliaoapp.musically com.ss.iphone.ugc.Ame'.split()
+          with zipfile.ZipFile('FrozenCrystal.zip') as src, zipfile.ZipFile('FrozenCrystal-Mini.zip','w') as out:
+              for bid in ids:
+                  out.writestr(bid+'.png', src.read(bid+'.png'))
+              pathlib.Path('mini.png').write_bytes(src.read('com.ss.iphone.ugc.Ame.png'))
+          mini = dict(name='Frozen Crystal Mini',description='Ultra Team • 12 mã ứng dụng, gồm TikTok Việt Nam, Điện thoại, Cài đặt, Telegram và Google',url='FrozenCrystal-Mini.zip',preview='mini.png',version='1.1.2-vn1')
+          pathlib.Path('icon-themes.json').write_text(json.dumps([theme,mini],indent=2,ensure_ascii=False)+'\n')
           PY
       - name: Publish Samae index and icons
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add FrozenCrystal.zip preview.png icon-themes.json
+          git add FrozenCrystal-Mini.zip mini.png FrozenCrystal.zip preview.png icon-themes.json
           git diff --cached --quiet && exit 0
           git commit -m "Publish Frozen Crystal 1.1.2 by Ultra Team for Samae"
           git push origin HEAD:main

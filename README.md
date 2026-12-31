@@ -26,3 +26,7 @@ Giải nén gói PNG, lưu ảnh cần dùng vào Ảnh rồi mở **Icon Themes
 ## Ghi công
 
 Bộ gốc [Frozen Crystal 1.1.2 của Ultra Team](https://repo.nexusjb.com/debs/com.ultrateam.frozencrystal_1.1.2_iphoneos-arm64.deb). Bộ [icon VN](icons/) được tạo thêm bằng AI cho [Samae 3.9.3](https://github.com/Mikasa-san/Samae/tree/3.9.3). Đây là bản tùy biến cộng đồng. Tên và biểu trưng thuộc chủ sở hữu tương ứng.
+
+## JOKER – Điện thoại & Cài đặt
+
+[Hai icon gốc 300 × 300](JOKER-Samae.zip) của leonardo từ [Nexus](https://repo.nexusjb.com/debs/com.le1onardo.joker_1.1_iphoneos-arm64.deb). Chọn **JOKER** trong **Online** để thử riêng hai ứng dụng này. Khả năng ghi vào Assets.car tùy thiết bị.

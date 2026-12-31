@@ -1,0 +1,37 @@
+{
+ "id": "vn.solo.home.cards",
+ "name": "Solo Việt • Duo",
+ "version": "0.2.0",
+ "author": "Solo Việt • Bản cộng đồng",
+ "description": "DuoBar và Dock dọc cho iPhone dọc. Bản thử thay thế dải đồng hồ.",
+ "section": "Màn hình chính",
+ "prefs": [
+  {
+   "key": "bar",
+   "kind": "switch",
+   "title": "DuoBar • Vòng pin",
+   "default": true
+  },
+  {
+   "key": "dock",
+   "kind": "switch",
+   "title": "Dock dọc",
+   "default": true
+  },
+  {
+   "key": "edge",
+   "kind": "choice",
+   "title": "Vị trí Dock",
+   "options": [
+    "Phải",
+    "Trái"
+   ],
+   "default": "Phải"
+  },
+  {
+   "kind": "note",
+   "title": "Dành cho Dock thường có 4 ứng dụng. Tắt Dock dọc trước khi sắp xếp lại icon. Tắt tiện ích để trở về bố cục cũ."
+  }
+ ],
+ "script": "// Solo Viet Duo – transient UIKit layout only\n(function(){\n'use strict';\nconst I=[1,0,0,1,0,0], enabled=k=>![false,0,'0','false'].includes(pref(k));\nconst find=n=>cls(n)?views(n):[];\nconst same=(a,b)=>a&&a.length===b.length&&b.every((x,i)=>Math.abs(x-a[i])<.001);\nlet layout=[], rings=[], timer;\nfunction reset(list){\n for(const [v,t] of list.reverse())try{if(same(v.transform(),t))v.setTransform_(I)}catch(e){}\n list.length=0;\n}\nfunction move(list,v,t){list.push([v,t]);v.setTransform_(t)}\nfunction inside(v,p){for(let a=v.superview(),i=0;a&&i<16;a=a.superview(),i++)if(a.isEqual_(p))return true;return false}\nfunction dock(){\n if(!enabled('dock'))return;\n if(layout.length){\n  if(layout.every(([v,t])=>v.window()&&same(v.transform(),t))&&layout[0][0].window().bounds()[2]<layout[0][0].window().bounds()[3])return;\n  reset(layout);\n }\n for(const d of find('SBDockView')){\n  if(!d.window()||d.isHidden()||!same(d.transform(),I))continue;\n  const p=d.superview(),[,,W,H]=p.bounds(),[,,w,h]=d.bounds(),[x,y]=d.center();\n  if(W<320||W>500||H<W*1.4||w<W*.7||h<65||h>155)continue;\n  const icons=find('SBIconView').filter(v=>inside(v,d)&&!v.isHidden());\n  const grid=['SBIconScrollView','SBHIconScrollView'].flatMap(find).find(v=>v.window()&&v.window().isEqual_(d.window())&&!inside(v,d)&&Math.abs(v.bounds()[2]-W)<5&&v.bounds()[3]>H*.55);\n  if(!grid||icons.length!==4||![grid,...icons].every(v=>same(v.transform(),I)))continue;\n  const side=pref('edge')==='Trái'?-1:1,k=Math.min(.82,83/h),space=h*k+6,s=(W-space)/W;\n  const target=side>0?W-space/2:space/2;\n  move(layout,grid,[s,0,0,s,-side*space/2,0]);\n  for(const v of icons)move(layout,v,[0,-1,1,0,0,0]);\n  move(layout,d,[0,k,-k,0,target-x,H/2-y]);\n  break;\n }\n}\nfunction clearRing(r){\n try{r.view.removeFromSuperview()}catch(e){}\n try{r.b.setHidden_(false)}catch(e){}\n reset(r.parts);\n}\nfunction makeRing(b){\n const p=b.superview(),[,,w,h]=b.bounds();\n if(!p||w<19||w>42||h>25||p.clipsToBounds()||b.isHidden())return;\n const view=cls('UIView').alloc().initWithFrame_([0,0,28,28]);\n view.setUserInteractionEnabled_(false);\n const r={view,b,parts:[],dots:[]};\n rings.push(r);\n const white=cls('UIColor').whiteColor();\n for(let i=0;i<48;i++){\n  const a=i*Math.PI/24, dot=cls('UIView').alloc().initWithFrame_([12.9+12.7*Math.sin(a),12.9-12.7*Math.cos(a),2.2,2.2]);\n  dot.layer().setCornerRadius_(1.1);dot.setBackgroundColor_(white);view.addSubview_(dot);r.dots.push(dot);\n }\n const label=cls('UILabel').alloc().initWithFrame_([1,1,26,26]);\n label.setTextAlignment_(1);label.setFont_(cls('UIFont').systemFontOfSize_weight_(11,.55));label.setTextColor_(white);\n view.addSubview_(label);r.label=label;\n view.setCenter_(b.center());p.addSubview_(view);\n whenGone(view,'setHidden:',1);whenGone(b,'setHidden:',0);\n b.setHidden_(true);\n return r;\n}\nfunction combine(r){\n const b=r.b;\n function pick(name){\n  return find(name).find(v=>v.window()&&v.window().isEqual_(b.window())&&!v.isHidden()&&v.alpha()>.5&&same(v.transform(),I)&&!v.superview().clipsToBounds()&&v.bounds()[2]>8);\n }\n const wifi=pick('_UIStatusBarWifiSignalView'),cell=pick('_UIStatusBarCellularSignalView');\n if(!wifi||!cell)return;\n const plans=[wifi,cell].map((v,i)=>{\n  const target=b.superview().convertPoint_toView_(b.center(),v.superview()),[x,y]=v.center();\n  const s=Math.min(15/v.bounds()[2],8/v.bounds()[3]);\n  return [v,[s,0,0,s,target[0]-x,target[1]-y+(i?4.5:-4.5)]];\n });\n if(plans.some(([v,t])=>Math.abs(t[4])>105||Math.abs(t[5])>14))return;\n for(const [v,t] of plans)move(r.parts,v,t);\n r.label.setHidden_(true);\n}\nfunction bar(){\n if(!enabled('bar'))return;\n for(const r of rings.slice())if(!r.b.window()||!r.view.superview()||!r.view.superview().isEqual_(r.b.superview())){\n  clearRing(r);rings.splice(rings.indexOf(r),1);\n }\n for(const b of find('_UIBatteryView')){\n  if(!b.window()||b.window().bounds()[2]>500)continue;\n  let a=b.superview(),ok=false;\n  for(let i=0;a&&i<12;i++,a=a.superview())if(String(a).includes('StatusBar')){ok=true;break}\n  if(!ok)continue;\n  const charge=b.chargePercent();\n  if(typeof charge!=='number'||charge<0||charge>1)continue;\n  const r=rings.find(t=>t.b.isEqual_(b))||makeRing(b);\n  if(!r)continue;\n  if(!same(r.view.center(),b.center()))r.view.setCenter_(b.center());\n  if(r.parts.some(([v,t])=>!v.window()||v.isHidden()||v.alpha()<.5||!same(v.transform(),t))){\n   reset(r.parts);r.label.setHidden_(false);\n  }\n  if(!r.parts.length)try{combine(r)}catch(e){reset(r.parts);r.label.setHidden_(false)}\n  const level=Math.round(charge*100);\n  if(level===r.level)continue;\n  r.level=level;r.label.setText_(String(level));\n  const color=cls('UIColor').colorWithRed_green_blue_alpha_(level<=20?1:.49,level<=20?.3:.89,level<=20?.27:1,1);\n  r.dots.forEach((v,i)=>{v.setBackgroundColor_(color);v.setAlpha_(i<Math.round(charge*48)?1:.22)});\n }\n}\nfunction run(){\n try{dock()}catch(e){reset(layout);log('Dock: '+e)}\n try{bar()}catch(e){rings.forEach(clearRing);rings=[];log('DuoBar: '+e)}\n}\nlet active=true;\nfunction start(on){\n active=!!on;if(timer){timer();timer=null}\n reset(layout);rings.forEach(clearRing);rings=[];\n if(active){run();timer=every(3,run)}\n}\nonPrefs(()=>start(active));onSwitch(start);start(true);\n})();\n"
+}

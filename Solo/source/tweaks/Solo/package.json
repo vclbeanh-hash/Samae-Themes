@@ -1,90 +1,10 @@
 {
-  "id": "vn.solo.home.cards",
-  "version": "0.1.0",
-  "name": "Solo Việt",
-  "section": "Màn hình chính",
-  "author": "Solo Việt • Bản cộng đồng",
-  "description": "Vuốt ngang giữa đồng hồ, lịch tuần và lời nhắc tự nhập. Bản dựng lại giao diện, chưa có Dock dọc hoặc điều khiển nhạc. Thử nghiệm cho iPhone dọc.",
-  "prefs": [
-    {
-      "kind": "note",
-      "title": "Dùng Dải gọn trước. Nếu chọn Thẻ lớn, hãy chừa trống hàng đầu của các trang để tránh che biểu tượng."
-    },
-    {
-      "key": "size",
-      "kind": "choice",
-      "title": "Bố cục",
-      "options": [
-        "Dải gọn",
-        "Thẻ lớn"
-      ],
-      "default": "Dải gọn"
-    },
-    {
-      "key": "page",
-      "kind": "choice",
-      "title": "Trang đầu",
-      "options": [
-        "Đồng hồ",
-        "Lịch",
-        "Lời nhắc"
-      ],
-      "default": "Đồng hồ"
-    },
-    {
-      "key": "offset",
-      "kind": "slider",
-      "title": "Dịch xuống (điểm)",
-      "min": 0,
-      "max": 160,
-      "step": 2,
-      "default": 0
-    },
-    {
-      "key": "glass",
-      "kind": "switch",
-      "title": "Nền kính mờ",
-      "default": true
-    },
-    {
-      "key": "ice",
-      "kind": "switch",
-      "title": "Màu băng tuyết",
-      "default": true
-    },
-    {
-      "key": "analog",
-      "kind": "switch",
-      "title": "Mặt đồng hồ kim trên Thẻ lớn",
-      "default": true
-    },
-    {
-      "key": "seconds",
-      "kind": "switch",
-      "title": "Hiện giây",
-      "default": false
-    },
-    {
-      "key": "bounce",
-      "kind": "switch",
-      "title": "Hiệu ứng nảy khi vuốt thẻ",
-      "default": true
-    },
-    {
-      "key": "cycle",
-      "kind": "switch",
-      "title": "Tự luân phiên sau 15 giây",
-      "default": false
-    },
-    {
-      "key": "message",
-      "kind": "text",
-      "title": "Lời nhắc trên màn hình",
-      "default": "Chúc anh một ngày thật vui!"
-    },
-    {
-      "kind": "note",
-      "title": "Thẻ dùng giờ trên máy. Lời nhắc chỉ hiển thị văn bản, không đặt báo thức. Tắt Solo Việt để gỡ thẻ."
-    }
-  ]
+ "id":"vn.solo.home.cards","name":"Solo Việt • Duo","version":"0.2.0","author":"Solo Việt • Bản cộng đồng","section":"Màn hình chính",
+ "description":"DuoBar và Dock dọc cho iPhone dọc. Bản thử thay thế dải đồng hồ.",
+ "prefs":[
+ {"key":"bar","kind":"switch","title":"DuoBar • Vòng pin","default":true},
+ {"key":"dock","kind":"switch","title":"Dock dọc","default":true},
+ {"key":"edge","kind":"choice","title":"Vị trí Dock","options":["Phải","Trái"],"default":"Phải"},
+ {"kind":"note","title":"Dành cho Dock thường có 4 ứng dụng. Tắt Dock dọc trước khi sắp xếp lại icon. Tắt tiện ích để trở về bố cục cũ."}
+ ]
 }

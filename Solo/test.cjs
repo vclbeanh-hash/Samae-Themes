@@ -1,30 +1,20 @@
-const vm=require('node:vm'),assert=require('node:assert/strict'),fs=require('fs'),crypto=require('crypto');
-const index=JSON.parse(fs.readFileSync('Solo/repo.json')),pack=index.packages[0],file=fs.readFileSync('Solo/'+pack.file);
-assert.equal(crypto.createHash('sha256').update(file).digest('hex'),pack.sha256);
-const pkg=JSON.parse(file);
-class View{
- constructor(name){this.name=name;this.kids=[];this.offset=[0,0]}
- addSubview_(v){v.parent=this;this.kids.push(v)}
- viewWithTag_(tag){return this.kids.find(v=>v.Tag===tag)}
- removeFromSuperview(){this.parent.kids=this.parent.kids.filter(v=>v!==this)}
- window(){return true} bounds(){return [0,0,width,900]} safeAreaInsets(){return [59,0,34,0]}
- layer(){return this} initWithFrame_(f){this.f=f;return this}initWithEffect_(){return this}
- isDragging(){return false}isDecelerating(){return false}contentOffset(){return this.offset}
- setContentOffset_(x){this.offset=x}setContentOffset_animated_(x){this.offset=x}
+const assert=require('node:assert/strict'),vm=require('vm'),fs=require('fs'),crypto=require('crypto');
+const pack=require('./repo.json').packages[0],buf=fs.readFileSync(__dirname+'/'+pack.file);
+assert.equal(crypto.createHash('sha256').update(buf).digest('hex'),pack.sha256);
+const I=[1,0,0,1,0,0];
+class V{
+ constructor(p,w=430,h=932,x=215,y=466){Object.assign(this,{p,w,h,x,y,t:I,hidden:false})}
+ bounds(){return [0,0,this.w,this.h]}center(){return [this.x,this.y]}window(){return root}superview(){return this.p}isEqual_(v){return v===this}
+ transform(){return this.t}setTransform_(t){this.t=Array.from(t)}isHidden(){return this.hidden}setHidden_(x){this.hidden=x}
+ alpha(){return 1}clipsToBounds(){return false}toString(){return 'StatusBar'}chargePercent(){return .72}
+ layer(){return this}initWithFrame_(){return this}addSubview_(v){v.p=this}setCenter_([x,y]){this.x=x;this.y=y}
+ convertPoint_toView_(p){return p}removeFromSuperview(){this.p=null}
 }
-for(const k of 'Text TextColor TextAlignment Font AdjustsFontSizeToFitWidth MinimumScaleFactor Tag ClipsToBounds CornerRadius BackgroundColor Frame UserInteractionEnabled ContentInsetAdjustmentBehavior PagingEnabled Bounces ShowsHorizontalScrollIndicator ShowsVerticalScrollIndicator ContentSize NumberOfLines Transform Hidden'.split(' '))View.prototype['set'+k+'_']=function(x){this[k]=x};
-let width,now,sw,changed,stop,tick,ready=true,delayed=[],prefs={},root=new View('root'),logs=[];
-class Time extends Date{constructor(...a){super(...(a.length?a:[now]))}static now(){return now}}
-const api={Date:Time,device:{height:932},pref:k=>prefs[k],views:()=>ready?[root]:[],onSwitch:f=>sw=f,onPrefs:f=>changed=f,after:(s,f)=>delayed.push(f),every:(s,f)=>{tick=f;return ()=>tick=null},whenGone(){},log:s=>logs.push(s),cls:n=>({alloc:()=>new View(n),colorWithRed_green_blue_alpha_:()=>1,clearColor:()=>0,effectWithStyle_:()=>1,systemFontOfSize_weight_:()=>1})};
-width=430;now=+new Date(2026,11,31,23,59,58);vm.runInNewContext(pkg.script,api);
-const scroll=()=>root.kids[0].kids.at(-1);
-assert.equal(scroll().kids[0].kids[0].Text,'23:59');now+=3000;tick();
-assert.equal(scroll().kids[0].kids[1].Text,'Thứ sáu, 01/01');
-for(width of [320,375,390,430,440]){
- for(const size of ['Thẻ lớn','Dải gọn']){
- prefs={size,cycle:true,seconds:true,page:'Lịch'};changed();delayed.shift()();
- assert.equal(root.kids.length,1);let s=scroll();assert.equal(s.offset[0],s.f[2]);now+=16000;tick();assert.equal(s.offset[0],2*s.f[2]);
- if(size==='Thẻ lớn')assert.equal(s.kids[0].kids[0].kids[12].Transform.length,6);
- sw(false);assert.equal(root.kids.length,0);assert(!tick);sw(true);assert.equal(root.kids.length,1);
- }}
-sw(false);ready=false;sw(true);ready=true;delayed.shift()();assert.equal(root.kids.length,1);assert(!logs.some(x=>x.includes('không tạo')));console.log('OK package, 10 layouts, clock, date rollover, first page, cycle, teardown, retry');
+for(const method of ['CornerRadius','UserInteractionEnabled','BackgroundColor','TextAlignment','Font','TextColor','Text','Alpha'])V.prototype['set'+method+'_']=function(x){this[method]=x};
+let root=new V(),d=new V(root,410,110,215,855),grid=new V(root,430,785),icons=Array.from({length:4},()=>new V(d)),b=new V(root,26,14,380,30),wifi=new V(root,20,14,350,30),cell=new V(root,22,14,320,30);
+let prefs={},sw,change,run,logs=[],map={SBIconScrollView:[grid],SBIconView:icons,SBDockView:[d],_UIBatteryView:[b],_UIStatusBarWifiSignalView:[wifi],_UIStatusBarCellularSignalView:[cell]};
+vm.runInNewContext(JSON.parse(buf).script,{pref:k=>prefs[k],cls:()=>({alloc:()=>new V(),whiteColor(){},systemFontOfSize_weight_(){},colorWithRed_green_blue_alpha_(){}}),views:n=>map[n]||[],log:x=>logs.push(x),onPrefs:f=>change=f,onSwitch:f=>sw=f,whenGone(){},every:(s,f)=>{run=f;return ()=>run=null}});
+assert.deepEqual(logs,[]);assert(d.t[4]>0&&grid.t[4]<0&&b.hidden&&wifi.t[4]>0);run();
+prefs.edge='Trái';change();assert(d.t[4]<0);wifi.hidden=true;run();assert.deepEqual(cell.t,I);
+sw(false);for(const v of [grid,d,...icons,cell,wifi])assert.deepEqual(v.t,I);assert(!b.hidden&&!run);
+icons.pop();sw(true);assert.deepEqual(d.t,I);assert.deepEqual(logs,[]);console.log('OK');

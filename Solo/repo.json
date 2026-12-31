@@ -4,13 +4,13 @@
  "packages": [
   {
    "id": "vn.solo.home.cards",
-   "name": "Solo Việt",
-   "version": "0.1.0",
+   "name": "Solo Việt • Duo",
+   "version": "0.2.0",
    "author": "Solo Việt • Bản cộng đồng",
-   "description": "Vuốt ngang giữa đồng hồ, lịch tuần và lời nhắc tự nhập. Bản dựng lại giao diện, chưa có Dock dọc hoặc điều khiển nhạc. Thử nghiệm cho iPhone dọc.",
+   "description": "DuoBar và Dock dọc cho iPhone dọc. Bản thử thay thế dải đồng hồ.",
    "section": "Màn hình chính",
-   "file": "packages/vn.solo.home.cards-0.1.0.json",
-   "sha256": "10eec8340f812e15a784bcb200f624c859dda5f844835bc7b89fe6531f252028"
+   "file": "packages/vn.solo.home.cards-0.2.0.json",
+   "sha256": "653fa64754f972bbc4db8db36b90e76098ea6be3928ec0a6c36bade4c1324643"
   }
  ]
 }

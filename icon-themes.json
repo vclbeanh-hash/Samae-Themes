@@ -1,9 +1,16 @@
 [
   {
     "name": "Frozen Crystal",
-    "description": "Ultra Team • 1.084 biểu tượng ứng dụng phong cách băng tuyết",
+    "description": "Ultra Team • 1.084 icon và mã bổ sung cho TikTok Việt Nam",
     "url": "FrozenCrystal.zip",
     "preview": "preview.png",
-    "version": "1.1.2"
+    "version": "1.1.2-vn1"
+  },
+  {
+    "name": "Frozen Crystal Mini",
+    "description": "Ultra Team • 12 mã ứng dụng, gồm TikTok Việt Nam, Điện thoại, Cài đặt, Telegram và Google",
+    "url": "FrozenCrystal-Mini.zip",
+    "preview": "mini.png",
+    "version": "1.1.2-vn1"
   }
 ]

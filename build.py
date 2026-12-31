@@ -35,4 +35,4 @@ def item(title, url, icon, desc):
     return dict(name=title, description=desc, url=url+'.zip', preview='icons/'+icon+'.png',version='1.1.2-vn2')
 items = [item('Frozen Crystal VN','FrozenCrystal-VN','MB-Bank',f'Bản đầy đủ • {len(full)} mã ứng dụng • Ultra Team và bộ bổ sung VN'),
          item('Frozen Crystal VN Add-On','FrozenCrystal-VN-AddOn','CocCoc',f'Gói bổ sung • {len(extra)} mã ứng dụng • Dành cho máy đã cài bản gốc')]
-p.write_text(json.dumps(items+old,ensure_ascii=False,indent=2)+'\n')
+p.write_text(json.dumps([{"name":"Frozen Crystal Lite","description":"Bản thử 6 màu chỉ cho Điện thoại và Cài đặt • 180 × 180","url":"FrozenCrystal-Lite.zip","preview":"lite-phone.png","version":"1.0"}]+items+[t for t in old if t['name'] != 'Frozen Crystal Lite'],ensure_ascii=False,indent=2)+'\n')

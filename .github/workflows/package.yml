@@ -38,11 +38,13 @@ jobs:
           mini = dict(name='Frozen Crystal Mini',description='Ultra Team • 12 mã ứng dụng, gồm TikTok Việt Nam, Điện thoại, Cài đặt, Telegram và Google',url='FrozenCrystal-Mini.zip',preview='mini.png',version='1.1.2-vn1')
           pathlib.Path('icon-themes.json').write_text(json.dumps([theme,mini],indent=2,ensure_ascii=False)+'\n')
           PY
+      - name: Package Vietnamese edition
+        run: python3 build.py
       - name: Publish Samae index and icons
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add FrozenCrystal-Mini.zip mini.png FrozenCrystal.zip preview.png icon-themes.json
+          git add FrozenCrystal-VN.zip FrozenCrystal-VN-AddOn.zip FrozenCrystal-PNG.zip FrozenCrystal-Mini.zip mini.png FrozenCrystal.zip preview.png icon-themes.json
           git diff --cached --quiet && exit 0
           git commit -m "Publish Frozen Crystal 1.1.2 by Ultra Team for Samae"
           git push origin HEAD:main

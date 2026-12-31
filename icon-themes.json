@@ -1,5 +1,19 @@
 [
   {
+    "name": "Frozen Crystal VN",
+    "description": "Bản đầy đủ • 1107 mã ứng dụng • Ultra Team và bộ bổ sung VN",
+    "url": "FrozenCrystal-VN.zip",
+    "preview": "icons/MB-Bank.png",
+    "version": "1.1.2-vn2"
+  },
+  {
+    "name": "Frozen Crystal VN Add-On",
+    "description": "Gói bổ sung • 35 mã ứng dụng • Dành cho máy đã cài bản gốc",
+    "url": "FrozenCrystal-VN-AddOn.zip",
+    "preview": "icons/CocCoc.png",
+    "version": "1.1.2-vn2"
+  },
+  {
     "name": "Frozen Crystal",
     "description": "Ultra Team • 1.084 icon và mã bổ sung cho TikTok Việt Nam",
     "url": "FrozenCrystal.zip",

@@ -1,10 +1,36 @@
 {
- "id":"vn.solo.home.cards","name":"Solo Việt • Duo","version":"0.2.0","author":"Solo Việt • Bản cộng đồng","section":"Màn hình chính",
- "description":"DuoBar và Dock dọc cho iPhone dọc. Bản thử thay thế dải đồng hồ.",
- "prefs":[
- {"key":"bar","kind":"switch","title":"DuoBar • Vòng pin","default":true},
- {"key":"dock","kind":"switch","title":"Dock dọc","default":true},
- {"key":"edge","kind":"choice","title":"Vị trí Dock","options":["Phải","Trái"],"default":"Phải"},
- {"kind":"note","title":"Dành cho Dock thường có 4 ứng dụng. Tắt Dock dọc trước khi sắp xếp lại icon. Tắt tiện ích để trở về bố cục cũ."}
+ "id": "vn.solo.home.cards",
+ "name": "Solo Việt • Duo",
+ "version": "0.2.1",
+ "author": "Solo Việt • Bản cộng đồng",
+ "section": "Màn hình chính",
+ "description": "DuoBar và Dock dọc. Chỉnh lưới từng trang để tránh cắt icon khi vuốt.",
+ "prefs": [
+  {
+   "key": "bar",
+   "kind": "switch",
+   "title": "DuoBar • Vòng pin",
+   "default": true
+  },
+  {
+   "key": "dock",
+   "kind": "switch",
+   "title": "Dock dọc",
+   "default": true
+  },
+  {
+   "key": "edge",
+   "kind": "choice",
+   "title": "Vị trí Dock",
+   "options": [
+    "Phải",
+    "Trái"
+   ],
+   "default": "Phải"
+  },
+  {
+   "kind": "note",
+   "title": "Dành cho Dock thường có 4 ứng dụng. Tắt Dock dọc trước khi sắp xếp lại icon. Tắt tiện ích để trở về bố cục cũ."
+  }
  ]
 }

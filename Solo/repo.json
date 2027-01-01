@@ -5,12 +5,12 @@
   {
    "id": "vn.solo.home.cards",
    "name": "Solo Việt • Duo",
-   "version": "0.2.0",
+   "version": "0.2.1",
    "author": "Solo Việt • Bản cộng đồng",
-   "description": "DuoBar và Dock dọc cho iPhone dọc. Bản thử thay thế dải đồng hồ.",
+   "description": "DuoBar và Dock dọc. Chỉnh lưới từng trang để tránh cắt icon khi vuốt.",
    "section": "Màn hình chính",
-   "file": "packages/vn.solo.home.cards-0.2.0.json",
-   "sha256": "653fa64754f972bbc4db8db36b90e76098ea6be3928ec0a6c36bade4c1324643"
+   "file": "packages/vn.solo.home.cards-0.2.1.json",
+   "sha256": "e72d1b7f35f1a0f29f46d4627059c356a082658713a4191299e8acee9240d4ca"
   }
  ]
 }

@@ -11,10 +11,28 @@ function reset(list){
 }
 function move(list,v,t){list.push([v,t]);v.setTransform_(t)}
 function inside(v,p){for(let a=v.superview(),i=0;a&&i<16;a=a.superview(),i++)if(a.isEqual_(p))return true;return false}
+// Keep native scroll bounds and paging stride intact. Resize only individual home pages.
+function pages(grid,W,H){
+ const candidates=['SBRootIconListView','SBIconListView','SBHIconListView'].flatMap(find);
+ return candidates.filter((v,i)=>{
+  if(candidates.slice(0,i).some(a=>a.isEqual_(v))||!inside(v,grid))return false;
+  const [,,w,h]=v.bounds();
+  return w>=W*.88&&w<=W*1.08&&h>H*.52&&h<=H*1.05;
+ }).filter((v,i,all)=>!all.some(a=>!a.isEqual_(v)&&inside(v,a)));
+}
+function fit(v,W,space,side){
+ const [,,w,h]=v.bounds(),[ax,ay]=v.layer().anchorPoint();
+ const s=Math.min((W-space-8)/W,(W-space-8)/w);
+ return [s,0,0,s,-side*space/2+(1-s)*w*(.5-ax),(1-s)*h*(.5-ay)];
+}
+let scroll=null;
 function dock(){
  if(!enabled('dock'))return;
  if(layout.length){
-  if(layout.every(([v,t])=>v.window()&&same(v.transform(),t))&&layout[0][0].window().bounds()[2]<layout[0][0].window().bounds()[3])return;
+  if(scroll&&scroll.window()&&layout.every(([v,t])=>v.window()&&same(v.transform(),t))&&layout[0][0].window().bounds()[2]<layout[0][0].window().bounds()[3]){
+   const [,,W,H]=scroll.window().bounds(), current=pages(scroll,W,H);
+   if(current.length&&current.every(v=>layout.some(([a])=>v.isEqual_(a))))return;
+  }
   reset(layout);
  }
  for(const d of find('SBDockView')){
@@ -24,9 +42,12 @@ function dock(){
   const icons=find('SBIconView').filter(v=>inside(v,d)&&!v.isHidden());
   const grid=['SBIconScrollView','SBHIconScrollView'].flatMap(find).find(v=>v.window()&&v.window().isEqual_(d.window())&&!inside(v,d)&&Math.abs(v.bounds()[2]-W)<5&&v.bounds()[3]>H*.55);
   if(!grid||icons.length!==4||![grid,...icons].every(v=>same(v.transform(),I)))continue;
-  const side=pref('edge')==='Trái'?-1:1,k=Math.min(.82,83/h),space=h*k+6,s=(W-space)/W;
+  const lists=pages(grid,W,H);
+  if(!lists.length||!lists.every(v=>same(v.transform(),I)))continue;
+  const side=pref('edge')==='Trái'?-1:1,k=Math.min(.82,83/h),space=h*k+8;
   const target=side>0?W-space/2:space/2;
-  move(layout,grid,[s,0,0,s,-side*space/2,0]);
+  scroll=grid;
+  for(const v of lists)move(layout,v,fit(v,W,space,side));
   for(const v of icons)move(layout,v,[0,-1,1,0,0,0]);
   move(layout,d,[0,k,-k,0,target-x,H/2-y]);
   break;
@@ -62,14 +83,20 @@ function combine(r){
  function pick(name){
   return find(name).find(v=>v.window()&&v.window().isEqual_(b.window())&&!v.isHidden()&&v.alpha()>.5&&same(v.transform(),I)&&!v.superview().clipsToBounds()&&v.bounds()[2]>8);
  }
- const wifi=pick('_UIStatusBarWifiSignalView'),cell=pick('_UIStatusBarCellularSignalView');
- if(!wifi||!cell)return;
+ const wifi=pick('_UIStatusBarWifiSignalView'),cell=pick('_UIStatusBarDualCellularSignalView')||pick('_UIStatusBarCellularSignalView')||pick('_UIStatusBarSignalView');
+ if(!wifi||!cell||wifi.isEqual_(cell)||inside(wifi,cell)||inside(cell,wifi))return;
  const plans=[wifi,cell].map((v,i)=>{
   const target=b.superview().convertPoint_toView_(b.center(),v.superview()),[x,y]=v.center();
+  for(let a=v.superview(),j=0;a&&j<10;j++,a=a.superview()){
+   if(a.clipsToBounds()){
+    const [cx,cy]=b.superview().convertPoint_toView_(b.center(),a),[l,t,w,h]=a.bounds();
+    if(cx<l+8||cx>l+w-8||cy<t+9||cy>t+h-9)return null;
+   }
+  }
   const s=Math.min(15/v.bounds()[2],8/v.bounds()[3]);
   return [v,[s,0,0,s,target[0]-x,target[1]-y+(i?4.5:-4.5)]];
  });
- if(plans.some(([v,t])=>Math.abs(t[4])>105||Math.abs(t[5])>14))return;
+ if(plans.includes(null)||plans.some(([v,t])=>Math.abs(t[4])>105||Math.abs(t[5])>14))return;
  for(const [v,t] of plans)move(r.parts,v,t);
  r.label.setHidden_(true);
 }

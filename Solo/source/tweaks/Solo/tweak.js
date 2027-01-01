@@ -32,13 +32,21 @@ function fit(v,W,space,side){
  const dy=option('gridY',0,-limit,limit);
  return [s,0,0,s,-side*space/2+(1-s)*w*(.5-ax),dy+(1-s)*h*(.5-ay)];
 }
-let scroll=null;
+let scroll=null,scrollSpace=0,scrollSide=1;
 function dock(){
  if(!enabled('dock'))return;
  if(layout.length){
+  try{if(scroll&&scroll.window()&&(scroll.isDragging()||scroll.isDecelerating()))return}catch(e){}
   if(scroll&&scroll.window()&&layout.every(([v,t])=>v.window()&&same(v.transform(),t))&&layout[0][0].window().bounds()[2]<layout[0][0].window().bounds()[3]){
    const [,,W,H]=scroll.window().bounds(), current=pages(scroll,W,H);
-   if(current.length&&current.every(v=>layout.some(([a])=>v.isEqual_(a))))return;
+   if(current.length){
+    const added=current.filter(v=>!layout.some(([a])=>v.isEqual_(a)));
+    if(!added.length)return;
+    if(added.every(v=>same(v.transform(),I))){
+     for(const v of added)move(layout,v,fit(v,W,scrollSpace,scrollSide));
+     return;
+    }
+   }
   }
   reset(layout);
  }
@@ -62,7 +70,7 @@ function dock(){
     d.insertSubview_atIndex_(glass,0);whenGone(glass,'setHidden:',1);
    }catch(e){log('Nền kính: '+e)}
   }
-  scroll=grid;
+  scroll=grid;scrollSpace=space;scrollSide=side;
   for(const v of lists)move(layout,v,fit(v,W,space,side));
   for(const v of icons)move(layout,v,[0,-1,1,0,0,0]);
   move(layout,d,[0,k,-k,0,target-x,H/2-y]);
@@ -163,37 +171,55 @@ function hideStock(r,state){
  for(const v of r.stock)if(!keep.some(a=>a.isEqual_(v)))v.setHidden_(false);
  r.stock=keep;
 }
-function drawSignals(r,charge){
+function drawSignals(r,charge,full){
  const state=statusData(r.b),level=Math.round(charge*100);
  let plugged=false,low=false,tint=cls('UIColor').whiteColor();
  try{const power=state.data.mainBatteryEntry(),n=power.state();plugged=n===1||n===2;low=!!power.saverModeActive()}catch(e){}
  try{low=low||!!cls('NSProcessInfo').processInfo().isLowPowerModeEnabled()}catch(e){}
  try{tint=state.host.foregroundColor()||tint}catch(e){}
- const show=enabled('number')||!state;
- const key=[level,plugged,low,show,String(tint),state&&state.wifi,state&&state.cell].join('/');
- if(key!==r.key){
+ const show=enabled('number')||!state,shade=String(tint);
+ const faint=/WhiteColorSpace 0 |RGBColorSpace 0 0 0 /.test(shade)?56/255:85/255;
+ const green=[true,1,'1','true'].includes(pref('green'));
+ const mode=plugged?'green':low?'yellow':level<=20?'red':green?'green':'normal';
+ const gap=show?(level===100?39:34):0;
+ const bolt=plugged&&enabled('bolt');
+ if(r.boltOn!==bolt){r.bolt.setHidden_(!bolt);r.boltOn=bolt}
+ if(r.level!==level)r.label.setText_(String(level));
+ if(r.shade!==shade)r.label.setTextColor_(tint);
+ if(r.show!==show)r.label.setHidden_(!show);
+ const recolor=r.shade!==shade||r.mode!==mode;
+ if(recolor||r.level!==level||r.gap!==gap){
   const rgb=(a,b,c)=>cls('UIColor').colorWithRed_green_blue_alpha_(a/255,b/255,c/255,1);
-  const paint=plugged?rgb(52,199,89):low?rgb(255,204,0):level<=20?rgb(255,59,48):tint;
-  const faint=/WhiteColorSpace 0 |RGBColorSpace 0 0 0 /.test(String(tint))?56/255:85/255;
-  r.bolt.setHidden_(!plugged||!enabled('bolt'));
-  r.label.setText_(String(level));r.label.setTextColor_(tint);r.label.setHidden_(!show);
-  const gap=level===100?39:34;
-  for(const {dot,angle} of r.dots){
-   const skip=show&&Math.abs(angle-270)<gap;
-   dot.setHidden_(skip);if(skip)continue;
-   const filled=charge>0&&angle<=151.5+237*charge;
-   dot.setBackgroundColor_(filled?paint:tint);dot.setAlpha_(filled?1:faint);
+  const paint=mode==='green'?rgb(52,199,89):mode==='yellow'?rgb(255,204,0):mode==='red'?rgb(255,59,48):tint;
+  for(const part of r.dots){
+   const {dot,angle}=part,skip=Math.abs(angle-270)<gap;
+   if(part.skip!==skip){dot.setHidden_(skip);part.skip=skip}
+   const filled=level>0&&angle<=151.5+237*level/100;
+   if(!skip&&(recolor||filled!==part.filled)){
+    dot.setBackgroundColor_(filled?paint:tint);dot.setAlpha_(filled?1:faint);
+   }
+   part.filled=skip?null:filled;
   }
-  if(!r.fan)glyphs(r);
-  for(const [v,min] of r.fan){
-   v.setHidden_(!state||state.wifi<0);v.setBackgroundColor_(tint);v.setAlpha_(state&&state.wifi>=min?1:faint);
-  }
-  r.cell.forEach((v,i)=>{
-   v.setHidden_(!state);v.setBackgroundColor_(tint);v.setAlpha_(state&&state.cell>i?1:faint);
-  });
-  r.key=key;
  }
- if(state){try{hideStock(r,state)}catch(e){restore(r)}}else restore(r);
+ if(!r.fan)glyphs(r);
+ const wifi=state?state.wifi:-1,cell=state?state.cell:-1;
+ if(r.wifi!==wifi||r.shade!==shade)for(const [v,min] of r.fan){
+  if(r.wifi===undefined||(r.wifi<0)!==(wifi<0))v.setHidden_(wifi<0);
+  if(r.shade!==shade)v.setBackgroundColor_(tint);
+  if(r.shade!==shade||(r.wifi>=min)!==(wifi>=min))v.setAlpha_(wifi>=min?1:faint);
+ }
+ if(r.cellBars!==cell||r.shade!==shade||r.hasData!==!!state)r.cell.forEach((v,i)=>{
+  if(r.hasData!==!!state)v.setHidden_(!state);
+  if(r.shade!==shade)v.setBackgroundColor_(tint);
+  if(r.shade!==shade||(r.cellBars>i)!==(cell>i))v.setAlpha_(cell>i?1:faint);
+ });
+ const refresh=full||r.hasData!==!!state||(r.wifi<0)!==(wifi<0)||(r.cellBars<0)!==(cell<0);
+ Object.assign(r,{level,shade,mode,gap,show,wifi,cellBars:cell,hasData:!!state});
+ if(!state){if(r.stock.length)restore(r);return}
+ try{
+  if(refresh||!r.stock.length||r.stock.some(v=>!v.window()||!inside(v,state.host)))hideStock(r,state);
+  else for(const v of r.stock)if(!v.isHidden())v.setHidden_(true);
+ }catch(e){restore(r)}
 }
 function anchor(b){
  const p=b.superview();
@@ -212,16 +238,16 @@ function anchor(b){
  if(!point||!point.every(Number.isFinite))return null;
  return {parent,point,status};
 }
-function bar(extra){
+function bar(extra,full=false){
  if(!enabled('bar'))return;
  for(const r of rings.slice()){
   let keep=false;
   try{keep=r.b.window()&&r.b.superview()&&r.view.superview()&&inside(r.b,r.host)&&r.view.superview().isEqual_(r.host)}catch(e){}
   if(!keep){clearRing(r);rings.splice(rings.indexOf(r),1)}
  }
- const items=find('_UIBatteryView').slice();
+ const items=full||(!extra&&!rings.length)?find('_UIBatteryView').slice():[];
  // During transitions the new status bar may not be in the window list yet.
- if(extra&&extra.window()){
+ if(extra&&extra.window()&&!rings.some(r=>r.status.isEqual_(extra))){
   function collect(parent,n){
    if(n>10)return;
    for(const v of parent.subviews()){
@@ -233,7 +259,7 @@ function bar(extra){
   }
   try{collect(extra,0)}catch(e){}
  }
- for(const r of rings)if(!items.some(b=>r.b.isEqual_(b)))items.push(r.b);
+ for(const r of rings)if((!extra||r.status.isEqual_(extra))&&!items.some(b=>r.b.isEqual_(b)))items.push(r.b);
  for(const b of items){
   let r=rings.find(t=>t.b.isEqual_(b));
   try{
@@ -255,7 +281,7 @@ function bar(extra){
    if(!same(r.view.center(),pos.point))r.view.setCenter_(pos.point);
    if(r.view.isHidden())r.view.setHidden_(false);
    if(!b.isHidden())b.setHidden_(true);
-   drawSignals(r,charge);
+   drawSignals(r,charge,full);
    const siblings=r.host.subviews();
    if(siblings.length&&!siblings[siblings.length-1].isEqual_(r.view))r.host.bringSubviewToFront_(r.view);
   }catch(e){
@@ -265,15 +291,24 @@ function bar(extra){
   }
  }
 }
+let ticks=0;
 function run(){
  try{dock()}catch(e){reset(layout);log('Dock: '+e)}
- try{bar()}catch(e){rings.forEach(clearRing);rings=[];log('DuoBar: '+e)}
+ try{bar(null,ticks++%4===0)}catch(e){rings.forEach(clearRing);rings=[];log('DuoBar: '+e)}
 }
-let active=true;
+let active=true,generation=0,dockPrefs;
 function start(on){
- active=!!on;if(timer){timer();timer=null}
- reset(layout);rings.forEach(clearRing);rings=[];
- if(active){run();timer=every(3,run)}
+ active=!!on;generation++;pending=false;latest=null;if(timer){timer();timer=null}
+ const next=['dock','edge','glass','gridScale','gridY'].map(k=>String(pref(k))).join('/');
+ if(!active||next!==dockPrefs){reset(layout);scroll=null}
+ dockPrefs=next;
+ if(!active||!enabled('bar')){rings.forEach(clearRing);rings=[]}
+ else{
+  const k=option('diameter',34,28,40)/32;
+  for(const r of rings)try{if(!same(r.view.transform(),[k,0,0,k,0,0]))r.view.setTransform_([k,0,0,k,0,0])}catch(e){}
+ }
+ ticks=0;
+ if(active&&(enabled('bar')||enabled('dock'))){run();timer=every(3,run)}
 }
 // Let UIKit finish laying out its active status bar before updating the ring.
 let pending=false,latest=null;
@@ -283,8 +318,9 @@ if(typeof hook==='function'&&cls('STUIStatusBar'))try{
   if(!active||!enabled('bar'))return;
   latest=status;
   if(pending)return;
-  pending=true;
+  pending=true;const token=generation;
   after(.15,()=>{
+   if(token!==generation)return;
    const current=latest;latest=null;
    try{if(active)bar(current)}catch(e){log('DuoBar: '+e)}finally{pending=false}
   });

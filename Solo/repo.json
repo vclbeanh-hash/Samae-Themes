@@ -5,12 +5,12 @@
   {
    "id": "vn.solo.home.cards",
    "name": "Solo Việt • Duo",
-   "version": "0.2.5",
+   "version": "0.2.6",
    "author": "Solo Việt • Bản cộng đồng",
-   "description": "DuoBar và Dock dọc. Cập nhật DuoBar khi iOS đổi thanh trạng thái lúc mở và thoát ứng dụng.",
+   "description": "DuoBar và Dock dọc. Cập nhật riêng pin, Wi-Fi và sóng. Thêm tùy chọn pin xanh trên 20%.",
    "section": "Màn hình chính",
-   "file": "packages/vn.solo.home.cards-0.2.5.json",
-   "sha256": "3941c2321286a6286a8ccf7ee75a1fe075dcd113e681ea3f35db0f361b0d3fb2"
+   "file": "packages/vn.solo.home.cards-0.2.6.json",
+   "sha256": "26a6acebfda72e6776bfe3d68998b9bd09e7868c235aa5868225c8821d9e3227"
   }
  ]
 }

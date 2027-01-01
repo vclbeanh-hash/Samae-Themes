@@ -49,6 +49,23 @@ level=.19;run();assert.equal(ring.children[0].BackgroundColor,"255,59,48");
 saving=true;run();assert.equal(ring.children[0].BackgroundColor,"255,204,0");
 charging=1;run();assert.equal(ring.children[0].BackgroundColor,"52,199,89");
 saving=false;charging=0;level=.65;run();assert.equal(ring.children[0].BackgroundColor,"white");
+const originalRing=root.children.at(-1);
+prefs.green=true;change();assert.equal(root.children.at(-1),originalRing);
+assert.equal(originalRing.children[0].BackgroundColor,'52,199,89');
+level=.20;run();assert.equal(originalRing.children[0].BackgroundColor,'255,59,48');
+level=.21;run();assert.equal(originalRing.children[0].BackgroundColor,'52,199,89');
+saving=true;run();assert.equal(originalRing.children[0].BackgroundColor,'255,204,0');
+saving=false;prefs.green=false;change();
+for(let i=0;i<500;i++){
+ level=(i%101)/100;strength=(i%5)-1;signal=(i%6)-1;
+ layoutBar(root,()=>{});queue.shift()();
+ assert.equal(root.children.at(-1),originalRing);
+ assert.equal(originalRing.children[49].Text,String(i%101));
+ assert.equal(originalRing.children[50].hidden,strength<0);
+ assert.deepEqual(check(),[0,1,2,3].map(x=>signal>x?1:1/3));
+}
+strength=2;signal=3;run();
+
 assert.deepEqual(grid.t,I);
 for(const v of pages){
  const [ax,ay]=v.anchorPoint(),[s,,,,x,y]=v.t;
@@ -75,9 +92,10 @@ other.window=()=>null;incoming.window=()=>null;
 layoutBar(root,()=>{});queue.shift()();assert(!other.hidden&&b.hidden);
 assert.deepEqual(logs,[]);
 
-const third=new V(grid,430,760,1075);pages.push(third);run();assert(third.t[4]<0);
+const third=new V(grid,430,760,1075);pages.push(third);grid.isDragging=()=>true;run();assert.deepEqual(third.t,I);
+grid.isDragging=()=>false;grid.isDecelerating=()=>false;run();assert(third.t[4]<0);
 prefs.diameter=40;prefs.number=false;change();assert.equal(root.children.at(-1).t[0],1.25);assert(root.children.at(-1).children[49].hidden);
 assert(root.children.at(-1).children.slice(0,48).every(v=>!v.hidden));prefs.edge='Trái';change();assert(d.t[4]<0&&page.t[4]>0);wifi.hidden=true;run();assert.deepEqual(cell.t,I);
-sw(false);for(const v of [grid,...pages,d,...icons,cell,wifi])assert.deepEqual(v.t,I);assert(!b.hidden&&!run&&!cell.hidden&&!wifi.hidden);
+layoutBar(root,()=>{});sw(false);queue.shift()();assert(!b.hidden);for(const v of [grid,...pages,d,...icons,cell,wifi])assert.deepEqual(v.t,I);assert(!b.hidden&&!run&&!cell.hidden&&!wifi.hidden);
 pages.length=0;sw(true);assert.deepEqual(d.t,I);assert.deepEqual(grid.t,I);sw(false);
 pages.push(page);icons.pop();sw(true);assert.deepEqual(d.t,I);assert.deepEqual(logs,[]);console.log('OK');

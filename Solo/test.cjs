@@ -8,7 +8,7 @@ class V{
  transform(){return this.t}setTransform_(t){this.t=Array.from(t)}isHidden(){return this.hidden}setHidden_(x){this.hidden=x}
  alpha(){return 1}clipsToBounds(){return false}toString(){return 'StatusBar'}chargePercent(){return level}
  anchorPoint(){return this.anchor||[.5,.5]}layer(){return this}initWithFrame_(){return this}addSubview_(v){v.p=this;(this.children??=[]).push(v)} subviews(){return this.children||[]}setCenter_([x,y]){this.x=x;this.y=y}
- convertPoint_toView_(p){return p}removeFromSuperview(){this.p=null}
+ convertPoint_toView_(p){return p}removeFromSuperview(){if(this.p)this.p.children=this.p.subviews().filter(v=>v!==this);this.p=null}
 }
 for(const method of ['CornerRadius','UserInteractionEnabled','BackgroundColor','TextAlignment','Font','TextColor','Text','Alpha'])V.prototype['set'+method+'_']=function(x){this[method]=x};
 let root=new V(),d=new V(root,410,110,215,855),grid=new V(root,430,785),icons=Array.from({length:4},()=>new V(d)),b=new V(root,26,14,380,30),wifi=new V(root,20,14,350,30),cell=new V(root,22,14,320,30);
@@ -21,7 +21,8 @@ root.currentAggregatedData=()=>null;
 const page=new V(grid,430,760),page2=new V(grid,430,760,645),pages=[page,page2];
 page2.anchor=[0,0];
 let prefs={},sw,change,run,logs=[],map={SBRootIconListView:pages,SBIconListView:pages,SBIconScrollView:[grid],SBIconView:icons,SBDockView:[d],_UIBatteryView:[b],_UIStatusBarWifiSignalView:[wifi],_UIStatusBarCellularSignalView:[cell]};
-vm.runInNewContext(JSON.parse(buf).script,{pref:k=>prefs[k],cls:()=>({alloc:()=>new V(),whiteColor(){return "white"},systemFontOfSize_weight_(){},colorWithRed_green_blue_alpha_(...args){return args.slice(0,3).map(x=>Math.round(x*255)).join(",")}}),views:n=>map[n]||[],log:x=>logs.push(x),onPrefs:f=>change=f,onSwitch:f=>sw=f,whenGone(){},every:(s,f)=>{run=f;return ()=>run=null}});
+let layoutBar,queue=[];
+vm.runInNewContext(JSON.parse(buf).script,{hook:(c,m,f)=>layoutBar=f,after:(s,f)=>queue.push(f),pref:k=>prefs[k],cls:()=>({alloc:()=>new V(),whiteColor(){return "white"},systemFontOfSize_weight_(){},colorWithRed_green_blue_alpha_(...args){return args.slice(0,3).map(x=>Math.round(x*255)).join(",")}}),views:n=>map[n]||[],log:x=>logs.push(x),onPrefs:f=>change=f,onSwitch:f=>sw=f,whenGone(){},every:(s,f)=>{run=f;return ()=>run=null}});
 assert.deepEqual(logs,[]);assert(d.t[4]>0&&page.t[4]<0&&b.hidden&&wifi.hidden&&cell.hidden);run();
 const ring=root.children.at(-1),check=()=>ring.children.slice(-4).map(v=>v.Alpha);
 assert.deepEqual(check(),[1,1,1/3,1/3]);signal=4;strength=1;run();
@@ -54,6 +55,26 @@ for(const v of pages){
  const left=x+ax*430*(1-s),top=y+ay*760*(1-s);
  assert(left>=3&&left+s*430<=339&&top>=60);
 }
+// An incoming bar initially exists outside views(), under a clipped battery wrapper.
+const incoming=new V(),front=new V(incoming),wrapper=new V(front),other=new V(wrapper,25,13,10,9);
+incoming.children=[front];front.children=[wrapper];wrapper.children=[other];
+incoming.toString=root.toString;incoming.currentData=root.currentData;
+incoming.foregroundView=()=>front;
+wrapper.clipsToBounds=()=>true;wrapper.convertPoint_toView_=()=>[382,29];
+other.toString=()=>'<_UIBatteryView: mock>';
+let calls=0;
+for(let n=0;n<5;n++)layoutBar(incoming,()=>calls++);
+assert.equal(calls,5);assert.equal(queue.length,1);queue.shift()();
+const appRing=front.children.at(-1);
+assert(other.hidden&&appRing!==wrapper);assert.deepEqual(appRing.center(),[382,29]);
+other.hidden=false;appRing.hidden=true;
+layoutBar(incoming,()=>{});queue.shift()();assert(other.hidden&&!appRing.hidden);
+appRing.removeFromSuperview();layoutBar(incoming,()=>{});queue.shift()();
+assert(other.hidden&&front.children.at(-1)!==appRing);
+other.window=()=>null;incoming.window=()=>null;
+layoutBar(root,()=>{});queue.shift()();assert(!other.hidden&&b.hidden);
+assert.deepEqual(logs,[]);
+
 const third=new V(grid,430,760,1075);pages.push(third);run();assert(third.t[4]<0);
 prefs.diameter=40;prefs.number=false;change();assert.equal(root.children.at(-1).t[0],1.25);assert(root.children.at(-1).children[49].hidden);
 assert(root.children.at(-1).children.slice(0,48).every(v=>!v.hidden));prefs.edge='Trái';change();assert(d.t[4]<0&&page.t[4]>0);wifi.hidden=true;run();assert.deepEqual(cell.t,I);

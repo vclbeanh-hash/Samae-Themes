@@ -5,12 +5,12 @@
   {
    "id": "vn.solo.home.cards",
    "name": "Solo Việt • Duo",
-   "version": "0.2.4",
+   "version": "0.2.5",
    "author": "Solo Việt • Bản cộng đồng",
-   "description": "DuoBar và Dock dọc. Vòng pin theo DuoBar của 34306. Tắt số phần trăm để dùng vòng chữ C.",
+   "description": "DuoBar và Dock dọc. Cập nhật DuoBar khi iOS đổi thanh trạng thái lúc mở và thoát ứng dụng.",
    "section": "Màn hình chính",
-   "file": "packages/vn.solo.home.cards-0.2.4.json",
-   "sha256": "51d739878d27dd0760c8be228f5599696ab7b2fc37065336edafca164231e69d"
+   "file": "packages/vn.solo.home.cards-0.2.5.json",
+   "sha256": "3941c2321286a6286a8ccf7ee75a1fe075dcd113e681ea3f35db0f361b0d3fb2"
   }
  ]
 }

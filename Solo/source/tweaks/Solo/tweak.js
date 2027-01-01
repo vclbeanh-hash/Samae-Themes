@@ -77,12 +77,12 @@ function clearRing(r){
 // Design measurements from 34306/DuoBar (DuoBarView.m), after O.status.
 // JinSB uses individual UIKit views. The 32 pt canvas is scaled by the user.
 const unit=32/436;
-function makeRing(b){
- const p=b.superview(),[,,w,h]=b.bounds();
- if(!p||w<19||w>42||h>25||p.clipsToBounds()||b.isHidden())return;
+function makeRing(b,pos){
+ const p=pos.parent,[,,w,h]=b.bounds();
+ if(!p||w<19||w>42||h>25||b.isHidden())return;
  const view=cls('UIView').alloc().initWithFrame_([0,0,32,32]);
  view.setUserInteractionEnabled_(false);
- const r={view,b,stock:[],dots:[]};
+ const r={view,b,host:p,status:pos.status,stock:[],dots:[]};
  rings.push(r);
  const white=cls('UIColor').whiteColor();
  const scale=option('diameter',34,28,40)/32;
@@ -99,7 +99,7 @@ function makeRing(b){
  bolt.setTextAlignment_(1);bolt.setFont_(cls('UIFont').systemFontOfSize_weight_(10,.5));bolt.setText_('⚡');bolt.setHidden_(true);
  view.addSubview_(bolt);r.bolt=bolt;
  view.addSubview_(label);r.label=label;
- view.setCenter_(b.center());p.addSubview_(view);
+ view.setCenter_(pos.point);p.addSubview_(view);
  whenGone(view,'setHidden:',1);whenGone(b,'setHidden:',0);
  b.setHidden_(true);
  return r;
@@ -195,22 +195,74 @@ function drawSignals(r,charge){
  }
  if(state){try{hideStock(r,state)}catch(e){restore(r)}}else restore(r);
 }
-function bar(){
- if(!enabled('bar'))return;
- for(const r of rings.slice())if(!r.b.window()||!r.view.superview()||!r.view.superview().isEqual_(r.b.superview())){
-  clearRing(r);rings.splice(rings.indexOf(r),1);
+function anchor(b){
+ const p=b.superview();
+ if(!p)return null;
+ let status=null;
+ for(let a=p,i=0;a&&i<16;a=a.superview(),i++){
+  if(/StatusBar[ :;>]/.test(String(a))){status=a;break}
  }
- for(const b of find('_UIBatteryView')){
-  if(!b.window()||b.window().bounds()[2]>500)continue;
-  let a=b.superview(),ok=false;
-  for(let i=0;a&&i<12;i++,a=a.superview())if(String(a).includes('StatusBar')){ok=true;break}
-  if(!ok)continue;
-  const charge=b.chargePercent();
-  if(typeof charge!=='number'||charge<0||charge>1)continue;
-  const r=rings.find(t=>t.b.isEqual_(b))||makeRing(b);
-  if(!r)continue;
-  if(!same(r.view.center(),b.center()))r.view.setCenter_(b.center());
-  drawSignals(r,charge);
+ if(!status)return null;
+ let parent=p;
+ try{
+  const front=status.foregroundView();
+  if(front&&inside(b,front))parent=front;
+ }catch(e){}
+ const point=parent.isEqual_(p)?b.center():p.convertPoint_toView_(b.center(),parent);
+ if(!point||!point.every(Number.isFinite))return null;
+ return {parent,point,status};
+}
+function bar(extra){
+ if(!enabled('bar'))return;
+ for(const r of rings.slice()){
+  let keep=false;
+  try{keep=r.b.window()&&r.b.superview()&&r.view.superview()&&inside(r.b,r.host)&&r.view.superview().isEqual_(r.host)}catch(e){}
+  if(!keep){clearRing(r);rings.splice(rings.indexOf(r),1)}
+ }
+ const items=find('_UIBatteryView').slice();
+ // During transitions the new status bar may not be in the window list yet.
+ if(extra&&extra.window()){
+  function collect(parent,n){
+   if(n>10)return;
+   for(const v of parent.subviews()){
+    if(rings.some(r=>r.view.isEqual_(v)))continue;
+    if(/BatteryView[ :;>]/.test(String(v))){
+     if(!items.some(x=>x.isEqual_(v)))items.push(v);
+    }else if(!v.isHidden())collect(v,n+1);
+   }
+  }
+  try{collect(extra,0)}catch(e){}
+ }
+ for(const r of rings)if(!items.some(b=>r.b.isEqual_(b)))items.push(r.b);
+ for(const b of items){
+  let r=rings.find(t=>t.b.isEqual_(b));
+  try{
+   if(!b.window()||b.window().bounds()[2]>500)continue;
+   const pos=anchor(b);
+   if(!pos)continue;
+   const charge=b.chargePercent();
+   if(!Number.isFinite(charge)||charge<0||charge>1)continue;
+   if(r&&!r.host.isEqual_(pos.parent)){
+    clearRing(r);rings.splice(rings.indexOf(r),1);r=null;
+   }
+   if(!r){
+    if(b.isHidden())continue;
+    const previous=rings.find(t=>t.status.isEqual_(pos.status));
+    if(previous){clearRing(previous);rings.splice(rings.indexOf(previous),1)}
+    r=makeRing(b,pos);
+   }
+   if(!r)continue;
+   if(!same(r.view.center(),pos.point))r.view.setCenter_(pos.point);
+   if(r.view.isHidden())r.view.setHidden_(false);
+   if(!b.isHidden())b.setHidden_(true);
+   drawSignals(r,charge);
+   const siblings=r.host.subviews();
+   if(siblings.length&&!siblings[siblings.length-1].isEqual_(r.view))r.host.bringSubviewToFront_(r.view);
+  }catch(e){
+   const failed=r||rings.find(t=>t.b.isEqual_(b));
+   if(failed){clearRing(failed);rings.splice(rings.indexOf(failed),1)}
+   log('DuoBar: '+e);
+  }
  }
 }
 function run(){
@@ -223,5 +275,20 @@ function start(on){
  reset(layout);rings.forEach(clearRing);rings=[];
  if(active){run();timer=every(3,run)}
 }
+// Let UIKit finish laying out its active status bar before updating the ring.
+let pending=false,latest=null;
+if(typeof hook==='function'&&cls('STUIStatusBar'))try{
+ hook('STUIStatusBar','layoutSubviews',(status,original)=>{
+  original();
+  if(!active||!enabled('bar'))return;
+  latest=status;
+  if(pending)return;
+  pending=true;
+  after(.15,()=>{
+   const current=latest;latest=null;
+   try{if(active)bar(current)}catch(e){log('DuoBar: '+e)}finally{pending=false}
+  });
+ });
+}catch(e){log('DuoBar: '+e)}
 onPrefs(()=>start(active));onSwitch(start);start(true);
 })();

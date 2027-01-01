@@ -1,10 +1,10 @@
 {
  "id": "vn.solo.home.cards",
  "name": "Solo Việt • Duo",
- "version": "0.2.1",
+ "version": "0.2.2",
  "author": "Solo Việt • Bản cộng đồng",
  "section": "Màn hình chính",
- "description": "DuoBar và Dock dọc. Chỉnh lưới từng trang để tránh cắt icon khi vuốt.",
+ "description": "DuoBar và Dock dọc. Vẽ Wi-Fi và bốn chấm sóng trong vòng pin theo tín hiệu iOS.",
  "prefs": [
   {
    "key": "bar",

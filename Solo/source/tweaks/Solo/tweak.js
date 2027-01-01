@@ -56,14 +56,14 @@ function dock(){
 function clearRing(r){
  try{r.view.removeFromSuperview()}catch(e){}
  try{r.b.setHidden_(false)}catch(e){}
- reset(r.parts);
+ restore(r);
 }
 function makeRing(b){
  const p=b.superview(),[,,w,h]=b.bounds();
  if(!p||w<19||w>42||h>25||p.clipsToBounds()||b.isHidden())return;
  const view=cls('UIView').alloc().initWithFrame_([0,0,28,28]);
  view.setUserInteractionEnabled_(false);
- const r={view,b,parts:[],dots:[]};
+ const r={view,b,stock:[],dots:[]};
  rings.push(r);
  const white=cls('UIColor').whiteColor();
  for(let i=0;i<48;i++){
@@ -78,27 +78,84 @@ function makeRing(b){
  b.setHidden_(true);
  return r;
 }
-function combine(r){
- const b=r.b;
- function pick(name){
-  return find(name).find(v=>v.window()&&v.window().isEqual_(b.window())&&!v.isHidden()&&v.alpha()>.5&&same(v.transform(),I)&&!v.superview().clipsToBounds()&&v.bounds()[2]>8);
+// Read only the displayed signal levels of this status bar.
+function statusData(b){
+ for(let a=b.superview(),i=0;a&&i<16;a=a.superview(),i++){
+  if(!/StatusBar[ :;>]/.test(String(a)))continue;
+  try{
+   const data=a.currentData()||a.currentAggregatedData();
+   if(!data)continue;
+   const read=e=>!e||!e.isEnabled()?-1:e.displayValue();
+   const wifi=read(data.wifiEntry()),cell=read(data.cellularEntry());
+   if(Number.isFinite(wifi)&&Number.isFinite(cell))return {host:a,wifi,cell};
+  }catch(e){}
  }
- const wifi=pick('_UIStatusBarWifiSignalView'),cell=pick('_UIStatusBarDualCellularSignalView')||pick('_UIStatusBarCellularSignalView')||pick('_UIStatusBarSignalView');
- if(!wifi||!cell||wifi.isEqual_(cell)||inside(wifi,cell)||inside(cell,wifi))return;
- const plans=[wifi,cell].map((v,i)=>{
-  const target=b.superview().convertPoint_toView_(b.center(),v.superview()),[x,y]=v.center();
-  for(let a=v.superview(),j=0;a&&j<10;j++,a=a.superview()){
-   if(a.clipsToBounds()){
-    const [cx,cy]=b.superview().convertPoint_toView_(b.center(),a),[l,t,w,h]=a.bounds();
-    if(cx<l+8||cx>l+w-8||cy<t+9||cy>t+h-9)return null;
-   }
+ return null;
+}
+function glyphs(r){
+ function point(x,y,d){
+  const v=cls('UIView').alloc().initWithFrame_([x-d/2,y-d/2,d,d]);
+  v.layer().setCornerRadius_(d/2);v.setUserInteractionEnabled_(false);
+  r.view.addSubview_(v);return v;
+ }
+ const fan=[];
+ for(const [radius,n,threshold] of [[8,12,2],[4.6,7,1]]){
+  for(let j=0;j<=n;j++){
+   const angle=1.52*(j/n-.5);
+   fan.push([point(14+radius*Math.sin(angle),15-radius*Math.cos(angle),1.75),threshold]);
   }
-  const s=Math.min(15/v.bounds()[2],8/v.bounds()[3]);
-  return [v,[s,0,0,s,target[0]-x,target[1]-y+(i?4.5:-4.5)]];
- });
- if(plans.includes(null)||plans.some(([v,t])=>Math.abs(t[4])>105||Math.abs(t[5])>14))return;
- for(const [v,t] of plans)move(r.parts,v,t);
+ }
+ fan.push([point(14,14.5,2.6),0]);
+ r.fan=fan;r.cell=[-5.7,-1.95,1.95,5.7].map(x=>point(14+x,21.5-.05*x*x,2.45));
+}
+function restore(r){
+ for(const v of r.stock||[])try{v.setHidden_(false)}catch(e){}
+ r.stock=[];
+}
+function hideStock(r,state){
+ const keep=[];
+ function walk(parent,depth){
+  if(depth>12)return;
+  for(const v of parent.subviews()){
+   if(v.isEqual_(r.view)||v.isEqual_(r.b))continue;
+   const name=String(v).split(/[ :;]/)[0];
+   const wifi=/StatusBar.*Wifi.*View/i.test(name);
+   const cellular=/StatusBar.*(Cellular|Mobile).*Signal.*View/i.test(name);
+   if((wifi&&state.wifi>=0)||(cellular&&state.cell>=0)){
+    const owned=r.stock.some(a=>a.isEqual_(v));
+    if(!owned&&(v.isHidden()||v.alpha()<.1))continue;
+    const [,,w,h]=v.bounds();
+    if(w<6||w>45||h>30)continue;
+    if(!owned){whenGone(v,'setHidden:',0);r.stock.push(v)}
+    if(!v.isHidden())v.setHidden_(true);
+    keep.push(v);
+   }else if(!v.isHidden())walk(v,depth+1);
+  }
+ }
+ walk(state.host,0);
+ for(const v of r.stock)if(!keep.some(a=>a.isEqual_(v)))v.setHidden_(false);
+ r.stock=keep;
+}
+function drawSignals(r){
+ const state=statusData(r.b);
+ if(!state||(state.wifi<0&&state.cell<0)){
+  restore(r);
+  if(r.fan){for(const [v] of r.fan)v.setHidden_(true);for(const v of r.cell)v.setHidden_(true)}
+  r.label.setHidden_(false);return;
+ }
+ if(!r.fan)glyphs(r);
+ let tint=cls('UIColor').whiteColor();
+ try{tint=state.host.foregroundColor()||tint}catch(e){}
  r.label.setHidden_(true);
+ for(const [v,min] of r.fan){
+  v.setHidden_(state.wifi<0);v.setBackgroundColor_(tint);v.setAlpha_(state.wifi>=min?1:.25);
+ }
+ r.cell.forEach((v,i)=>{
+  v.setHidden_(state.cell<0);v.setBackgroundColor_(tint);v.setAlpha_(state.cell>i?1:.25);
+  const x=(i-1.5)*3.8;
+  v.setCenter_([14+x,(state.wifi<0?15:21.5)-.05*x*x]);
+ });
+ try{hideStock(r,state)}catch(e){restore(r)}
 }
 function bar(){
  if(!enabled('bar'))return;
@@ -115,10 +172,7 @@ function bar(){
   const r=rings.find(t=>t.b.isEqual_(b))||makeRing(b);
   if(!r)continue;
   if(!same(r.view.center(),b.center()))r.view.setCenter_(b.center());
-  if(r.parts.some(([v,t])=>!v.window()||v.isHidden()||v.alpha()<.5||!same(v.transform(),t))){
-   reset(r.parts);r.label.setHidden_(false);
-  }
-  if(!r.parts.length)try{combine(r)}catch(e){reset(r.parts);r.label.setHidden_(false)}
+  drawSignals(r);
   const level=Math.round(charge*100);
   if(level===r.level)continue;
   r.level=level;r.label.setText_(String(level));

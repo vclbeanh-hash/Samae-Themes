@@ -1,10 +1,10 @@
 {
  "id": "vn.solo.home.cards",
  "name": "Solo Việt • Duo",
- "version": "0.2.8",
+ "version": "0.3.0",
  "author": "Solo Việt • Bản cộng đồng",
  "section": "Màn hình chính",
- "description": "Đổi bên Dock và lưới cùng lúc, tự kiểm tra lại vị trí sau khi vuốt trang.",
+ "description": "Vuốt ẩn và hiện Dock, tìm kiếm ở góc, nảy khi chuyển trang và hiệu ứng mở khóa. Bản thử iOS 27.",
  "prefs": [
   {
    "key": "bar",
@@ -84,6 +84,52 @@
    "max": 60,
    "step": 2,
    "default": 0
+  },
+  {
+   "key": "edgeSwipe",
+   "title": "Vuốt vạch cạnh màn hình để ẩn hoặc hiện Dock",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "cornerSearch",
+   "title": "Tìm kiếm ở góc đối diện Dock",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "motion",
+   "title": "Hiệu ứng chuyển động",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "bounceSize",
+   "title": "Độ nảy khi chuyển trang (0 để tắt)",
+   "kind": "slider",
+   "min": 0,
+   "max": 14,
+   "default": 6,
+   "step": 2
+  },
+  {
+   "key": "reveal",
+   "title": "Hiệu ứng khi mở khóa",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "revealTime",
+   "title": "Thời gian mở khóa (1/100 giây)",
+   "kind": "slider",
+   "min": 20,
+   "max": 60,
+   "default": 36,
+   "step": 2
+  },
+  {
+   "kind": "note",
+   "title": "Vuốt dọc vạch nhỏ phía dưới Dock. Bật Tìm kiếm trên màn hình chính trong Cài đặt iOS để dùng nút ở góc."
   },
   {
    "kind": "note",

@@ -9,6 +9,7 @@ function option(k,d,min,max){
  const v=pref(k);return v==null||!Number.isFinite(Number(v))?d:Math.min(max,Math.max(min,Number(v)));
 }
 function reset(list){
+ removeEdge();resetCorner();pageStart=null;
  if(glass){try{glass.removeFromSuperview()}catch(e){}glass=null}
  for(const [v,t] of list.reverse())try{if(same(v.transform(),t))v.setTransform_(I)}catch(e){}
  list.length=0;
@@ -402,9 +403,141 @@ if(typeof hook==='function')for(const name of folderTypes){
  }catch(e){log('Thư mục: '+e)}
 }
 
+// Home-screen presentation only. Native layer animations end at the model position.
+let edgeHandle=null,corner=null,swipeTarget=null,swipeReady=false;
+let pageStart=null,lastBounce=0,lastReveal=0;
+const dockItem=()=>layout.find(([,t])=>t[1]>0&&t[2]<0);
+function motionAllowed(){
+ if(!enabled('motion'))return false;
+ try{if(cls('NSProcessInfo').processInfo().isLowPowerModeEnabled())return false}catch(e){}
+ return true;
+}
+function animate(v,key,values,duration,id){
+ const a=cls('CAKeyframeAnimation').animationWithKeyPath_(key);
+ a.setValues_(values);a.setDuration_(duration);a.setAdditive_(true);
+ v.layer().addAnimation_forKey_(a,'vn.solo.'+id);
+}
+function listen(name,method,handler){
+ if(typeof hook!=='function'||!cls(name))return false;
+ try{
+  hook(name,method,(v,original,...args)=>{
+   const result=original(...args);
+   if(active)try{handler(v,...args)}catch(e){log('Solo '+method+' '+e)}
+   return result;
+  });return true;
+ }catch(e){return false}
+}
+function pageBegin(v,grid){
+ if(scroll&&grid&&grid.isEqual_(scroll))pageStart=grid.contentOffset()[0];
+}
+function pageEnd(v,grid){
+ if(!grid||!scroll||!grid.isEqual_(scroll)||centered)return;
+ const start=pageStart;pageStart=null;
+ const n=option('bounceSize',6,0,14),now=Date.now();
+ if(!n||start===null||now-lastBounce<200||!motionAllowed())return;
+ const dx=grid.contentOffset()[0]-start;
+ if(Math.abs(dx)<grid.bounds()[2]*.18)return;
+ lastBounce=now;
+ const delta=dx>0?-n:n;
+ animate(grid,'transform.translation.x',[0,delta,delta*.46,-delta*.22,0],.24,'page');
+}
+for(const name of ['SBFolderView','SBRootFolderView']){
+ listen(name,'scrollViewWillBeginDragging:',pageBegin);
+ listen(name,'scrollViewDidEndDecelerating:',pageEnd);
+ listen(name,'scrollViewDidEndDragging:willDecelerate:',(v,g,decel)=>{if(!decel)pageEnd(v,g)});
+}
+// Animate only the visible Home Screen, after the system cover sheet disappears.
+listen('CSCoverSheetViewController','viewDidDisappear:',()=>{
+ if(!enabled('reveal')||!scroll||!scroll.window()||centered||!motionAllowed())return;
+ const now=Date.now();if(now-lastReveal<600)return;
+ lastReveal=now;
+ const speed=option('revealTime',36,20,60)/100;
+ animate(scroll,'transform.translation.y',[16,8,2,-1,0],speed,'reveal');
+ animate(scroll,'opacity',[-.28,-.09,0],speed*.8,'fade');
+});
+function removeEdge(){
+ const h=edgeHandle;edgeHandle=null;
+ if(!h)return;
+ try{if(h.away&&h.d.isHidden())h.d.setHidden_(false)}catch(e){}
+ try{h.pad.removeFromSuperview()}catch(e){}
+}
+function flipDock(){
+ const h=edgeHandle;
+ if(!h||!h.pad.window()||!h.d.window()||centered||!enabled('edgeSwipe'))return;
+ if(!h.away&&h.d.isHidden())return;
+
+ h.away=!h.away;h.d.setHidden_(h.away);
+ h.line.setAlpha_(h.away?.95:.45);
+ if(!h.away&&motionAllowed())try{
+  animate(h.d,'opacity',[-1,0],.17,'dockFade');
+ }catch(e){}
+}
+// Use a dedicated, unattached control as the gesture's target. All other
+// refresh controls always retain their system action.
+if(typeof hook==='function'&&cls('UIRefreshControl')&&cls('UISwipeGestureRecognizer')){
+ try{
+  swipeTarget=cls('UIRefreshControl').alloc().init();
+  if(swipeTarget){
+   hook('UIRefreshControl','beginRefreshing',(v,original)=>{
+    if(!v.isEqual_(swipeTarget))return original();
+    if(active)try{flipDock()}catch(e){removeEdge()}
+   });swipeReady=true;
+  }
+ }catch(e){swipeReady=false}
+}
+function updateEdge(){
+ const item=dockItem();
+ if(!item||!swipeReady||!enabled('edgeSwipe')){removeEdge();return}
+ const d=item[0],host=d.superview();
+ if(!host||!d.window()){removeEdge();return}
+ const [,,w,h]=host.bounds();
+ if(edgeHandle&&edgeHandle.d.isEqual_(d)&&edgeHandle.side===scrollSide&&edgeHandle.pad.window()&&edgeHandle.pad.superview().isEqual_(host))return;
+ removeEdge();
+ const pad=cls('UIView').alloc().initWithFrame_([scrollSide>0?w-26:0,Math.min(h-128,h/2+d.bounds()[2]*item[1][1]/2+10),26,88]);
+ const line=cls('UIView').alloc().initWithFrame_([scrollSide>0?17:5,21,4,46]);
+ line.layer().setCornerRadius_(2);line.setBackgroundColor_(cls('UIColor').whiteColor());line.setAlpha_(.45);
+ pad.addSubview_(line);
+ for(const direction of [4,8]){
+  const gesture=cls('UISwipeGestureRecognizer').alloc().initWithTarget_action_(swipeTarget,'beginRefreshing');
+  gesture.setDirection_(direction);pad.addGestureRecognizer_(gesture);
+ }
+ edgeHandle={d,pad,line,side:scrollSide,away:false,old:1};
+ whenGone(pad,'setHidden:',1);whenGone(d,'setHidden:',0);
+ host.addSubview_(pad);
+}
+function resetCorner(){
+ if(!corner)return;
+ try{if(same(corner.v.transform(),corner.t))corner.v.setTransform_(I)}catch(e){}
+ corner=null;
+}
+function updateCorner(){
+ if(!corner&&ticks%4!==0)return;
+ if(!enabled('cornerSearch')||!layout.length){resetCorner();return}
+ if(corner&&corner.v.window()&&corner.side===scrollSide&&same(corner.v.transform(),corner.t))return;
+ resetCorner();
+ for(const name of ['SBIconListPageControl','SBHSearchPillView','SBSearchPillView']){
+  for(const v of find(name)){
+   const win=v.window(),p=v.superview();
+   if(!p||!win||!scroll||!win.isEqual_(scroll.window())||v.isHidden()||!same(v.transform(),I))continue;
+   const [,,W,H]=win.bounds(),[,,w,h]=v.bounds();
+   if(w<38||w>W*.48||h<16||h>80||W>=H)continue;
+   const at=p.convertPoint_toView_(v.center(),win);
+   if(!at||at[1]<H*.62)continue;
+   const target=win.convertPoint_toView_([scrollSide>0?18+w/2:W-18-w/2,H-70],p);
+   const [x,y,pw,ph]=p.bounds();
+   if(target[0]<x+w/2||target[0]>x+pw-w/2||target[1]<y+h/2||target[1]>y+ph-h/2)continue;
+   const t=[1,0,0,1,target[0]-v.center()[0],target[1]-v.center()[1]];
+   if(!t.every(Number.isFinite))continue;
+   v.setTransform_(t);corner={v,t,side:scrollSide};return;
+  }
+ }
+}
+
 let ticks=0;
 function run(){
  try{dock()}catch(e){reset(layout);log('Dock: '+e)}
+ try{updateEdge()}catch(e){removeEdge();log('Vuốt Dock: '+e)}
+ try{updateCorner()}catch(e){resetCorner();log('Nút tìm kiếm: '+e)}
  try{checkFolder()}catch(e){undoFolder();log('Thư mục: '+e)}
  try{bar(null,ticks++%4===0)}catch(e){rings.forEach(clearRing);rings=[];log('DuoBar: '+e)}
 }

@@ -1,10 +1,23 @@
-# Solo Việt • Duo 0.2.8
+# Solo Việt • Duo 0.3.0
+
+## Bốn tính năng thử nghiệm trên iOS 27
+
+Bật Dock dọc trước khi thử. Bản này giữ nền kính mờ cũ, không thêm Liquid Glass.
+
+- **Vuốt cạnh**. Vuốt lên hoặc xuống trên vạch trắng nhỏ ngay dưới Dock để ẩn hoặc hiện bốn ứng dụng. Lưới giữ nguyên. Tắt tùy chọn vuốt để hiện lại Dock.
+- **Tìm kiếm**. Di chuyển nút có sẵn xuống góc dưới đối diện Dock. Nếu iOS ẩn nút hoặc khung chứa quá nhỏ, tiện ích giữ bố cục gốc.
+- **Độ nảy**. Mặc định 6 điểm sau khi vuốt sang trang khác. Đặt 0 để tắt.
+- **Mở khóa**. Lưới trượt nhẹ và hiện dần khi iOS đóng màn hình phủ. Mặc định 0,36 giây. Hiệu ứng này cũng có thể xuất hiện khi đóng Trung tâm thông báo. Thanh chỉnh chỉ thay đổi thời gian hiệu ứng.
+
+Tắt **Hiệu ứng chuyển động** để dùng các tiện ích tĩnh. Các hiệu ứng mới tự ngừng khi máy báo chế độ nguồn điện thấp. Bản thử dùng các thành phần giao diện do JinSB nhận diện, có thể thiếu hiệu ứng trên một số phiên bản iOS.
+
+## Tùy chọn sẵn có
 
 **Vị trí Dock** chuyển Dock và lưới cùng lúc. Nếu đang vuốt trang, đợi thao tác kết thúc.
 
 **Căn giữa thư mục khi mở** mặc định bật cùng Dock dọc. Khung và tên thư mục dịch ngang theo vị trí thực tế trên iPhone dọc. Nếu phiên bản iOS không nhận diện được khung, bố cục giữ nguyên. Có thể tắt riêng tùy chọn này.
 
-Bản thử 0.2.8 chỉ vẽ lại phần thay đổi và hoãn căn Dock khi đang vuốt trang. Có thể bật **Pin xanh trên 20% khi không sạc**. Mặc định giữ màu hệ thống. Chế độ tiết kiệm pin vẫn ưu tiên màu vàng. Tiện ích cập nhật vòng pin sau khi iOS bố trí lại thanh trạng thái. Chỉ áp dụng cho thanh trạng thái JinSB thấy trong SpringBoard. Không ép hiển thị khi ứng dụng ẩn thanh trạng thái hoặc tự vẽ thanh riêng.
+Bản thử 0.3.0 chỉ vẽ lại phần thay đổi và hoãn căn Dock khi đang vuốt trang. Có thể bật **Pin xanh trên 20% khi không sạc**. Mặc định giữ màu hệ thống. Chế độ tiết kiệm pin vẫn ưu tiên màu vàng. Tiện ích cập nhật vòng pin sau khi iOS bố trí lại thanh trạng thái. Chỉ áp dụng cho thanh trạng thái JinSB thấy trong SpringBoard. Không ép hiển thị khi ứng dụng ẩn thanh trạng thái hoặc tự vẽ thanh riêng.
 
 Trong JinSB, làm mới nguồn [Solo](https://raw.githubusercontent.com/vclbeanh-hash/Samae-Themes/main/Solo/repo.json). Tắt bản cũ và làm mới SpringBoard nếu bố cục còn lệch trước khi cập nhật cùng mã gói. Bản thử này bỏ đồng hồ, lịch và lời nhắc.
 

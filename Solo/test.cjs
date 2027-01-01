@@ -3,6 +3,14 @@ const pack=require('./repo.json').packages[0],buf=fs.readFileSync(__dirname+'/'+
 assert.equal(crypto.createHash('sha256').update(buf).digest('hex'),pack.sha256);
 const I=[1,0,0,1,0,0];
 class V{
+ bringSubviewToFront_(v){this.children=this.children.filter(x=>x!==v);this.children.push(v)}
+ init(){return this}
+ initWithTarget_action_(target,action){this.target=target;this.action=action;return this}
+ setDirection_(v){this.direction=v}
+ addGestureRecognizer_(v){(this.gestures??=[]).push(v)}
+ addAnimation_forKey_(a,k){(this.animations??={})[k]=a}
+ setValues_(v){this.values=v}setDuration_(v){this.time=v}setAdditive_(v){this.additive=v}
+ contentOffset(){return [this.offset||0,0]}
  constructor(p,w=430,h=932,x=215,y=466){Object.assign(this,{p,w,h,x,y,t:I,hidden:false})}
  bounds(){return [0,0,this.w,this.h]}center(){return [this.x,this.y]}window(){return root}superview(){return this.p}isEqual_(v){return v===this}
  transform(){return this.t}setTransform_(t){this.t=Array.from(t)}isHidden(){return this.hidden}setHidden_(x){this.hidden=x}
@@ -22,7 +30,7 @@ const page=new V(grid,430,760),page2=new V(grid,430,760,645),pages=[page,page2];
 page2.anchor=[0,0];
 let prefs={},sw,change,run,logs=[],map={SBRootIconListView:pages,SBIconListView:pages,SBIconScrollView:[grid],SBIconView:icons,SBDockView:[d],_UIBatteryView:[b],_UIStatusBarWifiSignalView:[wifi],_UIStatusBarCellularSignalView:[cell]};
 let layoutBar,queue=[],hooks={};
-vm.runInNewContext(JSON.parse(buf).script,{hook:(c,m,f)=>{hooks[c+"."+m]=f;if(c==="STUIStatusBar")layoutBar=f},after:(s,f)=>queue.push(f),pref:k=>prefs[k],cls:()=>({alloc:()=>new V(),whiteColor(){return "white"},systemFontOfSize_weight_(){},colorWithRed_green_blue_alpha_(...args){return args.slice(0,3).map(x=>Math.round(x*255)).join(",")}}),views:n=>map[n]||[],log:x=>logs.push(x),onPrefs:f=>change=f,onSwitch:f=>sw=f,whenGone(){},every:(s,f)=>{run=f;return ()=>run=null}});
+vm.runInNewContext(JSON.parse(buf).script,{hook:(c,m,f)=>{hooks[c+"."+m]=f;if(c==="STUIStatusBar")layoutBar=f},after:(s,f)=>queue.push(f),pref:k=>prefs[k],cls:()=>({animationWithKeyPath_:()=>new V(),alloc:()=>new V(),whiteColor(){return "white"},systemFontOfSize_weight_(){},colorWithRed_green_blue_alpha_(...args){return args.slice(0,3).map(x=>Math.round(x*255)).join(",")}}),views:n=>map[n]||[],log:x=>logs.push(x),onPrefs:f=>change=f,onSwitch:f=>sw=f,whenGone(){},every:(s,f)=>{run=f;return ()=>run=null}});
 assert.deepEqual(logs,[]);assert(d.t[4]>0&&page.t[4]<0&&b.hidden&&wifi.hidden&&cell.hidden);run();
 const ring=root.children.at(-1),check=()=>ring.children.slice(-4).map(v=>v.Alpha);
 assert.deepEqual(check(),[1,1,1/3,1/3]);signal=4;strength=1;run();
@@ -120,6 +128,26 @@ function folderTest(left,full){
 }
 folderTest(false,false);folderTest(false,true);
 
+// Native search control, edge swipes, page settling and cover sheet dismissal.
+const pill=new V(root,94,34,215,776);map.SBIconListPageControl=[pill];
+change();assert(pill.t[4]<0);assert.equal(pill.t[5],86);
+const trigger=hooks['UIRefreshControl.beginRefreshing'];
+const pad=root.children.find(v=>v.gestures);
+assert.deepEqual(pad.gestures.map(g=>g.direction),[4,8]);
+let otherAction=0;trigger(new V(),()=>otherAction++);assert.equal(otherAction,1);
+const swipe=()=>trigger(pad.gestures[0].target,()=>assert.fail('Unexpected system action'));
+for(let i=0;i<50;i++){swipe();assert(d.hidden);run();assert(d.hidden);swipe();assert(!d.hidden)}
+assert.equal(d.animations['vn.solo.dockFade'].time,.17);
+const begin=hooks['SBFolderView.scrollViewWillBeginDragging:'],end=hooks['SBFolderView.scrollViewDidEndDecelerating:'];
+grid.offset=0;begin(root,()=>{},grid);grid.offset=430;end(root,()=>{},grid);
+assert.equal(grid.animations['vn.solo.page'].values[1],-6);
+const reveal=hooks['CSCoverSheetViewController.viewDidDisappear:'];
+reveal(root,()=>{},true);assert.equal(grid.animations['vn.solo.reveal'].time,.36);
+assert.equal(grid.animations['vn.solo.fade'].values.at(-1),0);
+swipe();prefs.edge='Trái';change();assert(!d.hidden);assert(pill.t[4]>0);
+prefs.cornerSearch=false;prefs.edgeSwipe=false;change();assert.deepEqual(pill.t,I);
+assert(!root.children.some(v=>v.gestures));prefs.edge='Phải';prefs.edgeSwipe=true;prefs.cornerSearch=true;change();
+
 const third=new V(grid,430,760,1075);pages.push(third);grid.isDragging=()=>true;run();assert.deepEqual(third.t,I);
 grid.isDragging=()=>false;grid.isDecelerating=()=>false;run();assert(third.t[4]<0);
 prefs.diameter=40;prefs.number=false;change();assert.equal(root.children.at(-1).t[0],1.25);assert(root.children.at(-1).children[49].hidden);
@@ -132,6 +160,6 @@ grid.isDragging=()=>true;prefs.edge='Phải';change();assert(d.t[4]<0);
 grid.isDragging=()=>false;queue.shift()();assert(d.t[4]>0);
 prefs.edge='Trái';run();assert(d.t[4]<0&&page.t[4]>0);map.SBDockView=savedMap;
 folderTest(true,false);folderTest(true,true);wifi.hidden=true;run();assert.deepEqual(cell.t,I);
-layoutBar(root,()=>{});sw(false);queue.shift()();assert(!b.hidden);for(const v of [grid,...pages,d,...icons,cell,wifi])assert.deepEqual(v.t,I);assert(!b.hidden&&!run&&!cell.hidden&&!wifi.hidden);
+layoutBar(root,()=>{});sw(false);queue.shift()();assert.deepEqual(pill.t,I);assert(!b.hidden);for(const v of [grid,...pages,d,...icons,cell,wifi])assert.deepEqual(v.t,I);assert(!b.hidden&&!run&&!cell.hidden&&!wifi.hidden);
 pages.length=0;sw(true);assert.deepEqual(d.t,I);assert.deepEqual(grid.t,I);sw(false);
 pages.push(page);icons.pop();sw(true);assert.deepEqual(d.t,I);assert.deepEqual(logs,[]);console.log('OK');

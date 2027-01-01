@@ -1,10 +1,10 @@
 {
  "id": "vn.solo.home.cards",
  "name": "Solo Việt • Duo",
- "version": "0.3.8",
+ "version": "0.3.9",
  "author": "Solo Việt • Bản cộng đồng",
  "section": "Màn hình chính",
- "description": "Nhận biết chế độ sửa từ icon và nút gỡ. Tạm đưa Dock về ngang khi chỉnh sửa.",
+ "description": "Giữ Dock dọc, hướng icon và kích thước lưới khi chỉnh sửa màn hình chính.",
  "prefs": [
   {
    "key": "bar",
@@ -133,7 +133,7 @@
   },
   {
    "kind": "note",
-   "title": "Dành cho Dock thường có 4 ứng dụng. Khi sửa màn hình, Dock tạm nằm ngang. Bấm Xong để trở lại Dock dọc. Tắt tiện ích để trở về bố cục cũ."
+   "title": "Dành cho Dock thường có 4 ứng dụng. Giữ Dock dọc và kích thước lưới khi chỉnh sửa. Tắt tiện ích để trở về bố cục cũ."
   }
  ]
 }

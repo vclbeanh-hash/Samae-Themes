@@ -8,6 +8,8 @@ class V{
  initWithTarget_action_(target,action){this.target=target;this.action=action;return this}
  setDirection_(v){this.direction=v}
  addGestureRecognizer_(v){(this.gestures??=[]).push(v)}
+ animationForKey_(k){return this.animations?.[k]}
+ removeAnimationForKey_(k){if(this.animations)delete this.animations[k]}
  addAnimation_forKey_(a,k){(this.animations??={})[k]=a}
  setValues_(v){this.values=v}setDuration_(v){this.time=v}setAdditive_(v){this.additive=v}
  contentOffset(){return [this.offset||0,0]}
@@ -30,7 +32,7 @@ const page=new V(grid,430,760),page2=new V(grid,430,760,645),pages=[page,page2];
 page2.anchor=[0,0];
 let editingState=null;let prefs={},sw,change,run,logs=[],map={SBRootIconListView:pages,SBIconListView:pages,SBIconScrollView:[grid],SBIconView:icons,SBDockView:[d],_UIBatteryView:[b],_UIStatusBarWifiSignalView:[wifi],_UIStatusBarCellularSignalView:[cell]};
 let layoutBar,queue=[],hooks={};
-vm.runInNewContext(JSON.parse(buf).script,{hook:(c,m,f)=>{hooks[c+"."+m]=f;if(c==="STUIStatusBar")layoutBar=f},after:(s,f)=>queue.push(f),pref:k=>prefs[k],cls:()=>({sharedInstance:()=>({isEditing:()=>editingState}),animationWithKeyPath_:()=>new V(),alloc:()=>new V(),whiteColor(){return "white"},systemFontOfSize_weight_(){},colorWithRed_green_blue_alpha_(...args){return args.slice(0,3).map(x=>Math.round(x*255)).join(",")}}),views:n=>map[n]||[],log:x=>logs.push(x),onPrefs:f=>change=f,onSwitch:f=>sw=f,whenGone(){},every:(s,f)=>{run=f;return ()=>run=null}});
+vm.runInNewContext(JSON.parse(buf).script,{hook:(c,m,f)=>{hooks[c+"."+m]=f;if(c==="STUIStatusBar")layoutBar=f},after:(s,f)=>queue.push(f),pref:k=>prefs[k],cls:()=>({sharedInstance:()=>({isEditing:()=>editingState}),animationWithKeyPath_:key=>Object.assign(new V(),{key}),alloc:()=>new V(),whiteColor(){return "white"},systemFontOfSize_weight_(){},colorWithRed_green_blue_alpha_(...args){return args.slice(0,3).map(x=>Math.round(x*255)).join(",")}}),views:n=>map[n]||[],log:x=>logs.push(x),onPrefs:f=>change=f,onSwitch:f=>sw=f,whenGone(){},every:(s,f)=>{run=f;return ()=>run=null}});
 assert.deepEqual(logs,[]);assert(d.t[4]>0&&page.t[4]<0&&b.hidden&&wifi.hidden&&cell.hidden);run();
 const ring=root.children.at(-1),check=()=>ring.children.slice(-4).map(v=>v.Alpha);
 assert.deepEqual(check(),[1,1,1/3,1/3]);signal=4;strength=1;run();
@@ -156,37 +158,40 @@ const entries=pages.splice(0);run();assert.deepEqual(d.t,home);assert.deepEqual(
 pages.push(...entries);
 swipe();prefs.edgeSwipe=false;change();assert.deepEqual(d.t,home);
 prefs.edgeSwipe=true;change();
-const edit=hooks['SBIconController.setIsEditing:animated:'];
-for(let i=0;i<50;i++){
- edit(root,(on,animated)=>{assert(on&&animated);assert.deepEqual(d.t,I)},true,true);
- for(const v of [...pages,...icons,d])assert.deepEqual(v.t,I);
- icons[0].t=zoom;run();assert.deepEqual(icons[0].t,zoom);assert.deepEqual(d.t,I);
- icons[0].t=I;
- edit(root,()=>{},false,true);run();assert.deepEqual(d.t,I);
- if(i===1){
-  edit(root,()=>{},true,true);queue.shift()();assert.deepEqual(d.t,I);
-  edit(root,()=>{},false,true);
- }
- queue.shift()();assert.deepEqual(d.t,home);assert.deepEqual(page.t,basePage);
+const edit=hooks['SBIconController.setIsEditing:animated:'],iconEdit=hooks['SBIconView.setIsEditing:animated:'];
+const key='vn.solo.editAngle';
+function checkEdit(locked){
+ assert.deepEqual(d.t,home);assert.deepEqual(page.t,basePage);
  assert.deepEqual(icons.map(v=>v.t),upright);
+ for(const v of icons){
+  const a=v.animationForKey_(key);
+  if(!locked){assert(!a);continue}
+  assert.equal(a.key,'transform.rotation.z');assert.equal(a.additive,false);
+  assert.equal(Math.atan2(d.t[1],d.t[0])+a.values[0],0);
+ }
 }
-editingState=true;run();assert.deepEqual(d.t,I);
-editingState=false;run();assert.deepEqual(d.t,I);queue.shift()();assert.deepEqual(d.t,home);
-editingState=null;
-// iOS reports false at the controller while Dock icons are editing.
-editingState=false;
-const iconEdit=hooks['SBIconView.setIsEditing:animated:'];
 for(let i=0;i<50;i++){
- iconEdit(icons[0],()=>{assert.deepEqual(d.t,I);icons[0].isEditing=()=>true},true,true);
- run();assert.deepEqual(d.t,I);assert.deepEqual(page.t,I);
- iconEdit(icons[0],()=>icons[0].isEditing=()=>false,false,true);
- queue.shift()();assert.deepEqual(d.t,home);
+ edit(root,()=>checkEdit(true),true,true);
+ icons[0].t=I;icons[0].removeAnimationForKey_(key);
+ queue.shift()();checkEdit(true);
+ edit(root,()=>{},false,true);checkEdit(true);
+ queue.shift()();checkEdit(false);
 }
-icons[0].isJittering=()=>true;run();assert.deepEqual(d.t,I);
-icons[0].isJittering=()=>false;run();queue.shift()();assert.deepEqual(d.t,home);
-const minus=new V(icons[0]);icons[0].toString=()=>'<SBIconView: dock>';
-map.SBIconCloseBoxView=[minus];run();assert.deepEqual(d.t,I);
-minus.hidden=true;run();queue.shift()();assert.deepEqual(d.t,home);
+editingState=false;
+for(let i=0;i<50;i++){
+ iconEdit(icons[0],()=>icons[0].isEditing=()=>true,true,true);
+ queue.shift()();run();checkEdit(true);
+ iconEdit(icons[0],()=>icons[0].isEditing=()=>false,false,true);
+ queue.shift()();checkEdit(false);
+}
+editingState=true;run();queue.shift()();checkEdit(true);
+prefs.edge='Trái';change();assert(d.t[4]<0&&page.t[4]>0);
+prefs.edge='Phải';change();checkEdit(true);
+editingState=false;run();editingState=true;run();
+queue.shift()();queue.shift()();checkEdit(true);
+const oldIcon=icons[2];oldIcon.p=root;icons[2]=new V(d);run();
+assert(!oldIcon.animationForKey_(key));assert.deepEqual(oldIcon.t,I);checkEdit(true);
+editingState=false;run();queue.shift()();checkEdit(false);
 editingState=null;
 const begin=hooks['SBFolderView.scrollViewWillBeginDragging:'],end=hooks['SBFolderView.scrollViewDidEndDecelerating:'];
 grid.offset=0;begin(root,()=>{},grid);grid.offset=430;end(root,()=>{},grid);

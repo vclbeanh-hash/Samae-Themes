@@ -5,12 +5,12 @@
   {
    "id": "vn.solo.home.cards",
    "name": "Solo Việt • Duo",
-   "version": "0.3.8",
+   "version": "0.3.9",
    "author": "Solo Việt • Bản cộng đồng",
-   "description": "Nhận biết chế độ sửa từ icon và nút gỡ. Tạm đưa Dock về ngang khi chỉnh sửa.",
+   "description": "Giữ Dock dọc, hướng icon và kích thước lưới khi chỉnh sửa màn hình chính.",
    "section": "Màn hình chính",
-   "file": "packages/vn.solo.home.cards-0.3.8.json",
-   "sha256": "fcad023da33046d97c3306a4fb83d8b4e1324c0b8ba82b5b2025cfb8a83c298f"
+   "file": "packages/vn.solo.home.cards-0.3.9.json",
+   "sha256": "d6d71be0a0d5cc1f71415ddb4de0aeb048eb27ade44f1923ccafea63dfe777cd"
   }
  ]
 }

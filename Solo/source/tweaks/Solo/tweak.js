@@ -9,7 +9,7 @@ function option(k,d,min,max){
  const v=pref(k);return v==null||!Number.isFinite(Number(v))?d:Math.min(max,Math.max(min,Number(v)));
 }
 function reset(list){
- removeEdge();resetCorner();pageStart=null;
+ releaseLocks();removeEdge();resetCorner();pageStart=null;
  if(glass){try{glass.removeFromSuperview()}catch(e){}glass=null}
  for(const [v,t] of list.reverse())try{if(same(v.transform(),t))v.setTransform_(I)}catch(e){}
  list.length=0;
@@ -77,16 +77,17 @@ function repairDock(item){
  repair(item);
  for(const entry of layout)if(entry[1][1]<0&&inside(entry[0],item[0]))repair(entry);
 }
-function dock(){if(!editing&&!settling&&enabled('dock'))atomic(syncLayout)}
+function dock(){if(enabled('dock'))atomic(syncLayout)}
 function syncLayout(){
- if(editing||settling||!enabled('dock'))return;
+ if(!enabled('dock'))return;
  if(layout.length){
   const item=dockItem(),win=scroll&&scroll.window();
   if(item&&win&&item[0].window()&&win.isEqual_(item[0].window())){
    const [,,W,H]=win.bounds();
    if(W<H){
     try{if(scroll.isDragging()||scroll.isDecelerating())return}catch(e){}
-    repairDock(item);
+    if(editing||settling)refreshIcons(item);
+    repairDock(item);if(editing)pinIcons();
     const current=pages(scroll,W,H);
     if(!current.length)return;
     for(let i=layout.length-1;i>=0;i--){
@@ -138,6 +139,7 @@ function syncLayout(){
   for(const v of lists)move(layout,v,fit(v,W,space,side));
   for(const v of icons)move(layout,v,[0,-1,1,0,0,0]);
   move(layout,d,[0,k,-k,0,target-x,H/2-y]);
+  if(editing)pinIcons();
   break;
  }
 }
@@ -466,12 +468,49 @@ function listen(name,method,handler){
   });return true;
  }catch(e){return false}
 }
-// SpringBoard owns the icon transforms during editing. Release our layout
-// before jiggle starts and reacquire the current four icons after Done.
-let editing=false,settling=false,editToken=0;
-// The controller can report false even while the icon views are jiggling.
-// Keep a sample across reset so we can also observe the end of editing.
-let sample=null;
+// Keep the native icon views, their hit targets, badges and edit controls together.
+let editing=false,settling=false,editToken=0,sample=null;
+const lockKey='vn.solo.editAngle';
+function unlock(entry){
+ if(!entry[2])return;
+ try{entry[0].layer().removeAnimationForKey_(lockKey)}catch(e){}
+ entry[2]=false;
+}
+function releaseLocks(){for(const entry of layout)unlock(entry)}
+function refreshIcons(item){
+ const d=item[0];
+ for(let i=layout.length-1;i>=0;i--){
+  const entry=layout[i], [v,t]=entry;
+  if(t[1]>=0||inside(v,d))continue;
+  unlock(entry);
+  if(same(v.transform(),t))v.setTransform_(I);
+  layout.splice(i,1);
+ }
+ const current=find('SBIconView').filter(v=>inside(v,d)&&!v.isHidden());
+ if(current.length>4)return;
+ for(const v of current){
+  if(!layout.some(([a])=>a.isEqual_(v))&&same(v.transform(),I))
+   move(layout,v,[0,-1,1,0,0,0]);
+ }
+}
+function pinIcons(force=false){
+ const item=dockItem();
+ if(!item)return;
+ for(const entry of layout){
+  const [v,t]=entry;
+  if(t[1]>=0||!v.window()||!inside(v,item[0]))continue;
+  repair(entry);
+  // UIKit may supply an absolute rotation animation for jiggle. Set just
+  // the presentation angle, retaining native scale and position animations.
+  try{
+   const layer=v.layer();
+   if(!force&&entry[2]&&layer.animationForKey_(lockKey))continue;
+   const a=cls('CAKeyframeAnimation').animationWithKeyPath_('transform.rotation.z');
+   a.setValues_([-Math.PI/2,-Math.PI/2]);a.setAdditive_(false);
+   a.setDuration_(3600);layer.addAnimation_forKey_(a,lockKey);entry[2]=true;
+  }catch(e){}
+ }
+}
 function readEditing(){
  let state=null;
  try{
@@ -515,14 +554,21 @@ function editMode(on){
  const token=++editToken;
  settling=!on;
  if(on){
-  folderTicket++;folderPending=false;folderTarget=null;
-  atomic(()=>{undoFolder();reset(layout);scroll=null});
+  atomic(()=>pinIcons(true));
+  // Coalesce the per-icon callbacks and run after native jiggle setup.
+  after(.08,()=>{
+   if(!active||token!==editToken||!editing||!enabled('dock'))return;
+   atomic(()=>pinIcons(true));
+  });
   return;
  }
- after(.45,()=>{
+ after(.35,()=>{
   if(token!==editToken||!active)return;
-  settling=false;
   if(readEditing()===true){editMode(true);return}
+  const item=dockItem();
+  try{atomic(()=>{
+   if(item){refreshIcons(item);repairDock(item)}
+  })}finally{releaseLocks();settling=false}
   if(enabled('dock'))run();
  });
 }
@@ -671,6 +717,7 @@ function run(){
  if(enabled('dock')){
   const state=readEditing();
   if(state!==null)editMode(state);
+  // syncLayout refreshes the icon set before pinning.
  }
  try{dock()}catch(e){log('Dock: '+e)}
  try{updateEdge()}catch(e){removeEdge();log('Vuốt Dock: '+e)}
@@ -680,7 +727,7 @@ function run(){
 }
 let active=true,generation=0,dockPrefs;
 function start(on){
- active=!!on;generation++;if(!active){sample=null;editToken++;editing=false;settling=false}folderTicket++;folderPending=false;folderTarget=null;
+ active=!!on;generation++;if(!active||!enabled('dock')){sample=null;editToken++;editing=false;settling=false}folderTicket++;folderPending=false;folderTarget=null;
  if(!active||!enabled('centerFolder')||!enabled('dock'))undoFolder();
  pending=false;latest=null;if(timer){timer();timer=null}
  const next=['dock','glass','gridScale','gridY'].map(k=>String(pref(k))).join('/');

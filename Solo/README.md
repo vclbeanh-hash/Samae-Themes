@@ -1,10 +1,8 @@
-# Solo Việt • Duo 0.3.8
+# Solo Việt • Duo 0.3.9
 
 Bản thử dựa trên 0.3.0. Khi iOS tạm đổi kích thước một icon, Solo giữ nguyên các trang khác và Dock. Khi vuốt vạch cạnh, Dock trượt ngang trong 0,19 giây. Thử mở và đóng Telegram nhiều lần rồi vuốt ẩn, hiện Dock ở cả hai bên.
 
-Khi sửa màn hình chính, Solo tạm trả Dock và lưới về bố cục iOS. Bấm Xong và đợi khoảng nửa giây để bật lại Dock dọc. Đã bỏ ba hàm theo dõi thao tác nhấn và bố trí lại icon, Dock, trang. Nếu máy không nhận chế độ sửa, tắt Dock dọc trước khi sắp xếp.
-
-Bản 0.3.8 kiểm tra thêm trạng thái rung, chỉnh sửa và nút gỡ trên icon. Nếu Dock vẫn dọc khi dấu trừ hiện ra, hãy thoát chế độ sửa và tắt Dock dọc trước khi kéo icon.
+Khi chỉnh sửa, Solo giữ Dock dọc cùng kích thước lưới và cố định hướng của từng icon Dock, kể cả dấu trừ và số thông báo. Bấm ✓ để gỡ hiệu ứng giữ hướng. Thử cả hai bên, kiểm tra vị trí chạm và kéo thả trước khi sắp xếp nhiều icon. Nếu vùng chạm lệch, thoát chế độ sửa và tắt Dock dọc.
 
 ## Bốn tính năng thử nghiệm trên iOS 27
 
@@ -23,7 +21,7 @@ Tắt **Hiệu ứng chuyển động** để dùng các tiện ích tĩnh. Các
 
 **Căn giữa thư mục khi mở** mặc định bật cùng Dock dọc. Khung và tên thư mục dịch ngang theo vị trí thực tế trên iPhone dọc. Nếu phiên bản iOS không nhận diện được khung, bố cục giữ nguyên. Có thể tắt riêng tùy chọn này.
 
-Bản thử 0.3.8 chỉ vẽ lại phần thay đổi và hoãn căn Dock khi đang vuốt trang. Có thể bật **Pin xanh trên 20% khi không sạc**. Mặc định giữ màu hệ thống. Chế độ tiết kiệm pin vẫn ưu tiên màu vàng. Tiện ích cập nhật vòng pin sau khi iOS bố trí lại thanh trạng thái. Chỉ áp dụng cho thanh trạng thái JinSB thấy trong SpringBoard. Không ép hiển thị khi ứng dụng ẩn thanh trạng thái hoặc tự vẽ thanh riêng.
+Bản thử 0.3.9 chỉ vẽ lại phần thay đổi và hoãn căn Dock khi đang vuốt trang. Có thể bật **Pin xanh trên 20% khi không sạc**. Mặc định giữ màu hệ thống. Chế độ tiết kiệm pin vẫn ưu tiên màu vàng. Tiện ích cập nhật vòng pin sau khi iOS bố trí lại thanh trạng thái. Chỉ áp dụng cho thanh trạng thái JinSB thấy trong SpringBoard. Không ép hiển thị khi ứng dụng ẩn thanh trạng thái hoặc tự vẽ thanh riêng.
 
 Trong JinSB, làm mới nguồn [Solo](https://raw.githubusercontent.com/vclbeanh-hash/Samae-Themes/main/Solo/repo.json). Tắt bản cũ và làm mới SpringBoard nếu bố cục còn lệch trước khi cập nhật cùng mã gói. Bản thử này bỏ đồng hồ, lịch và lời nhắc.
 
@@ -31,6 +29,6 @@ Trong JinSB, làm mới nguồn [Solo](https://raw.githubusercontent.com/vclbean
 - Nền kính mờ cho Dock mặc định tắt. Tỷ lệ và độ dịch dọc của lưới chỉ áp dụng khi Dock dọc hoạt động. Để Dock bên trái giống ảnh mẫu, chọn **Vị trí Dock → Trái**.
 - Mức sóng lấy từ mục di động chính của iOS. Không hiển thị riêng hai SIM. Khi chỉ có một tín hiệu, vòng hiển thị tín hiệu đó. Khi thiếu dữ liệu, vòng trở về số phần trăm và trả lại biểu tượng gốc. Nếu không nhận diện được hình sóng gốc, có thể còn biểu tượng bên ngoài.
 - Dock dọc thu nhỏ từng trang, giữ nguyên vùng cuộn ngang và xoay Dock thường có bốn icon. Mặc định bên phải. Chỉ thử khi cầm iPhone dọc. Nếu không nhận ra lưới, Dock giữ nguyên.
-- Tắt trước khi chỉnh bố cục. Nếu giao diện bị lệch sau khi JinSB dừng, làm mới SpringBoard. Không lưu thay đổi vào bố cục icon.
+- Nếu giao diện bị lệch sau khi JinSB dừng, làm mới SpringBoard. Không lưu thay đổi vào bố cục icon.
 
 Đã thử bằng mô phỏng JavaScript. Chưa thử trên iPhone thật. Dựa trên thông số hình học và quy tắc màu trong [DuoBarView.m của 34306](https://github.com/34306/DuoBar/blob/main/DuoBarView.m), tham chiếu O.status của CATCHINGL. Bản JinSB ghép các điểm tròn UIKit để mô phỏng nét vẽ. Biểu tượng máy bay vẫn do iOS hiển thị riêng.

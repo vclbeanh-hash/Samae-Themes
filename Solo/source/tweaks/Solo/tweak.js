@@ -479,7 +479,7 @@ if(typeof hook==='function'&&cls('UIRefreshControl')&&cls('UISwipeGestureRecogni
   swipeTarget=cls('UIRefreshControl').alloc().init();
   if(swipeTarget){
    hook('UIRefreshControl','beginRefreshing',(v,original)=>{
-    const index=deck?deck.actions.findIndex(t=>v.isEqual_(t)):-1;
+    const index=deck?deck.actions.findIndex(t=>t&&v.isEqual_(t)):-1;
     if(index>=0){if(active)getSafe(()=>transport(index));return}
     if(!v.isEqual_(swipeTarget))return original();
     if(active)try{flipDock()}catch(e){removeEdge()}
@@ -536,7 +536,7 @@ function updateCorner(){
 }
 
 // Four local Home Screen pages. No network requests or saved listening history.
-let deck=null;
+let deck=null,rootHost=null;
 const getSafe=(fn,fallback=null)=>{try{const v=fn();return v==null?fallback:v}catch(e){return fallback}};
 const two=n=>String(n).padStart(2,'0');
 const weekdays=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'];
@@ -564,7 +564,7 @@ function component(name,parent,rect){
 }
 function buildDeck(host,W,H,side){
  const w=Math.floor(W*.735),h=Math.min(124,Math.max(90,Math.round(H*.132)));
- const top=Math.max(45,Number(getSafe(()=>host.safeAreaInsets()[0],0))|| (H>=852?59:44))+6;
+ const top=Math.min(65,Math.max(45,Number(getSafe(()=>host.safeAreaInsets()[0],0))|| (H>=852?59:44)))+6;
  const inset=Math.round(W*.04);
  const panel=component('UIView',null,[side>0?inset:W-inset-w,top,w,h]);
  const s={host,W,H,side,panel,actions:[],cities:[],days:[],lastWeather:0};
@@ -585,16 +585,18 @@ function buildDeck(host,W,H,side){
  s.note.setBackgroundColor_(color(.13,.23,.35));s.note.layer().setCornerRadius_(15);s.note.setClipsToBounds_(true);
  s.cover=component('UIImageView',music,[14,(h-12-art)/2,art,art]);
  s.cover.setContentMode_(2);s.cover.setClipsToBounds_(true);s.cover.layer().setCornerRadius_(15);
- s.title=label(music,col,7,w-col-12,24,'',17,.55,white,0);
+ s.title=label(music,col,7,w-col-12,24,greeting(new Date().getHours()),17,.55,white,0);
  s.subtitle=label(music,col,29,w-col-12,16,'',12,.15,dim,0);
  const width=(w-col-10)/3;
  for(let i=0;i<3;i++){
+  try{
   const btn=component('UIButton',music,[col+width*i,h-54,width,42]);
-  const target=cls('UIRefreshControl').alloc().init();s.actions.push(target);
+  const target=cls('UIRefreshControl').alloc().init();s.actions[i]=target;
   btn.setTintColor_(white);btn.setAccessibilityLabel_(['Bài trước','Phát hoặc tạm dừng','Bài sau'][i]);
   btn.setImage_forState_(cls('UIImage').systemImageNamed_(['backward.fill','play.fill','forward.fill'][i]),0);
   if(swipeReady)btn.addTarget_action_forControlEvents_(target,'beginRefreshing',64);
   if(i===1)s.toggle=btn;
+  }catch(e){s.actions[i]=null;log('Solo 0.3.2 • nút '+i+' '+e)}
  }
  const cities=[['Cupertino','America/Los_Angeles'],['Tokyo','Asia/Tokyo'],['Sydney','Australia/Sydney'],['Paris','Europe/Paris']];
  const slot=(w-18)/4,diam=Math.min(47,slot-9,h-55);
@@ -642,6 +644,13 @@ function buildDeck(host,W,H,side){
 }
 function updateMedia(s,now){
  const m=player(),playing=!!getSafe(()=>m.isPlaying(),false);
+ if(s.simple){
+  const info=playing?getSafe(()=>m.nowPlayingInfo()):null;
+  const text=playing?((info&&info.title)||(info&&info.kMRMediaRemoteNowPlayingInfoTitle)||'Đang phát'):greeting(now.getHours());
+  const line=two(now.getHours())+':'+two(now.getMinutes())+'   ·   '+String(text);
+  if(s.line!==line){s.panel.setText_(line);s.line=line}
+  return;
+ }
  let info=null,title='',artist='';
  if(playing){
   info=getSafe(()=>m.nowPlayingInfo())||getSafe(()=>cls('MPNowPlayingInfoCenter').defaultCenter().nowPlayingInfo())||{};
@@ -654,7 +663,7 @@ function updateMedia(s,now){
  if(s.mediaKey!==key){
   s.title.setText_(String(title));s.subtitle.setText_(String(artist));
   s.note.setText_(playing?'♫':now.getHours()>=18||now.getHours()<5?'☾':'☀');
-  s.toggle.setImage_forState_(cls('UIImage').systemImageNamed_(playing?'pause.fill':'play.fill'),0);
+  if(s.toggle)getSafe(()=>s.toggle.setImage_forState_(cls('UIImage').systemImageNamed_(playing?'pause.fill':'play.fill'),0));
   s.cover.setImage_(null);s.hasArt=false;s.mediaKey=key;
  }
  if(playing&&!s.hasArt){
@@ -715,20 +724,50 @@ function updateSky(s,now){
  s.city.setText_(ok?String(getSafe(()=>city.name(),'Thời tiết trên máy')):'Mở ứng dụng Thời tiết để kiểm tra');
  s.lastWeather=now.getTime();
 }
+// Attach to the Home Screen, independently of the lifetime of SBDockView.
+function homeHost(){
+ const viable=v=>getSafe(()=>v.window()&&!v.isHidden()&&v.alpha()>.01&&v.bounds()[2]>=320&&v.bounds()[3]>v.bounds()[2]*1.45,false);
+ if(rootHost&&viable(rootHost))return rootHost;
+ rootHost=find('SBRootFolderView').find(viable)||null;
+ if(rootHost)return rootHost;
+ const d=dockItem(),alt=d&&d[0].superview();
+ return alt&&viable(alt)?alt:null;
+}
+function basicCard(host,W,H,side){
+ const top=H>=852?65:49;
+ const panel=component('UILabel',null,[18,top,W-36,56]);
+ panel.setText_(greeting(new Date().getHours()));panel.setTextAlignment_(1);
+ panel.setTextColor_(cls('UIColor').whiteColor());
+ panel.setBackgroundColor_(cls('UIColor').colorWithRed_green_blue_alpha_(.06,.1,.16,.88));
+ panel.layer().setCornerRadius_(19);panel.setClipsToBounds_(true);
+ whenGone(panel,'setHidden:',1);host.addSubview_(panel);
+ return {host,W,H,side,panel,simple:true,actions:[]};
+}
 function showDeck(){
  if(!enabled('carousel')||!active||!enabled('dock')){dropDeck();return}
- const d=dockItem(),host=d&&d[0].superview();
- if(!host||!host.window()){dropDeck();return}
+ const host=homeHost();
+ if(!host){dropDeck();return}
  const [,,W,H]=host.bounds(),side=selectedSide();
  if(H<W*1.45||W>500||W<320){dropDeck();return}
  if(deck&&(!deck.host.isEqual_(host)||deck.W!==W||deck.H!==H||deck.side!==side||!deck.panel.superview()))dropDeck();
- if(!deck)deck=buildDeck(host,W,H,side);
+ const compact=!dockItem();
+ if(deck&&deck.waiting!==compact)dropDeck();
+ if(!deck){
+  try{deck=compact?basicCard(host,W,H,side):buildDeck(host,W,H,side)}
+  catch(e){log('Solo 0.3.2 • thẻ dự phòng '+e);deck=basicCard(host,W,H,side)}
+  deck.waiting=compact;
+  log('Solo 0.3.2 • '+(deck.simple?'gọn':'đủ')+' '+W+'x'+H);
+ }
  const now=new Date();
- for(const render of [updateMedia,updateDates,updateSky]){
+ if(deck.panel.isHidden())deck.panel.setHidden_(false);
+ if(!centered&&ticks%2===0){
+  const list=host.subviews();
+  if(list.length&&!list[list.length-1].isEqual_(deck.panel))host.bringSubviewToFront_(deck.panel);
+ }
+ for(const render of (deck.simple?[updateMedia]:[updateMedia,updateDates,updateSky])){
   try{render(deck,now)}catch(e){if(!deck.warned){log('Thẻ Solo: '+e);deck.warned=true}}
  }
 }
-
 let ticks=0;
 function run(){
  try{dock()}catch(e){reset(layout);log('Dock: '+e)}
@@ -740,7 +779,7 @@ function run(){
 }
 let active=true,generation=0,dockPrefs;
 function start(on){
- active=!!on;if(!active||!enabled('carousel')||!enabled('dock'))dropDeck();generation++;folderTicket++;folderPending=false;folderTarget=null;
+ active=!!on;rootHost=null;if(!active||!enabled('carousel')||!enabled('dock'))dropDeck();generation++;folderTicket++;folderPending=false;folderTarget=null;
  if(!active||!enabled('centerFolder')||!enabled('dock'))undoFolder();
  pending=false;latest=null;if(timer){timer();timer=null}
  const next=['dock','glass','gridScale','gridY','carousel'].map(k=>String(pref(k))).join('/');

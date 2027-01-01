@@ -1,10 +1,10 @@
 {
  "id": "vn.solo.home.cards",
  "name": "Solo Việt • Duo",
- "version": "0.3.1",
+ "version": "0.3.2",
  "author": "Solo Việt • Bản cộng đồng",
  "section": "Màn hình chính",
- "description": "Thẻ Solo phía trên với Mini Player, lời chào, bốn đồng hồ, thời tiết và lịch tuần.",
+ "description": "Thẻ Solo trên màn hình chính, kèm thẻ dự phòng nếu giao diện đầy đủ gặp lỗi.",
  "prefs": [
   {
    "key": "carousel",

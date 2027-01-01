@@ -5,12 +5,12 @@
   {
    "id": "vn.solo.home.cards",
    "name": "Solo Việt • Duo",
-   "version": "0.3.1",
+   "version": "0.3.2",
    "author": "Solo Việt • Bản cộng đồng",
-   "description": "Thẻ Solo phía trên với Mini Player, lời chào, bốn đồng hồ, thời tiết và lịch tuần.",
+   "description": "Thẻ Solo trên màn hình chính, kèm thẻ dự phòng nếu giao diện đầy đủ gặp lỗi.",
    "section": "Màn hình chính",
-   "file": "packages/vn.solo.home.cards-0.3.1.json",
-   "sha256": "788534e05952db62409192b5e3351df3b82ea7ea11ef4eda3961d9a300a4638f"
+   "file": "packages/vn.solo.home.cards-0.3.2.json",
+   "sha256": "ea8b29d7a2557ad24242d6af5bd3a87d7aff52b2880078ae14ec48135a72d3ac"
   }
  ]
 }

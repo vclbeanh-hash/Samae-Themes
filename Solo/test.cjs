@@ -12,20 +12,20 @@ class V{
 }
 for(const method of ['CornerRadius','UserInteractionEnabled','BackgroundColor','TextAlignment','Font','TextColor','Text','Alpha'])V.prototype['set'+method+'_']=function(x){this[method]=x};
 let root=new V(),d=new V(root,410,110,215,855),grid=new V(root,430,785),icons=Array.from({length:4},()=>new V(d)),b=new V(root,26,14,380,30),wifi=new V(root,20,14,350,30),cell=new V(root,22,14,320,30);
-let charging=0,level=.72,strength=3,signal=2,available=true;
+let saving=false,charging=0,level=.72,strength=3,signal=2,available=true;
 root.toString=()=>'<STUIStatusBar: mock>';root.children=[wifi,cell,b];
 wifi.toString=()=>'<STUIStatusBarWifiSignalView: x>';cell.toString=()=>'<STUIStatusBarDualCellularSignalView: y>';
 const entry=n=>({isEnabled:()=>n>=0,displayValue:()=>n});
-root.currentData=()=>available?{mainBatteryEntry:()=>({state:()=>charging}),wifiEntry:()=>entry(strength),cellularEntry:()=>entry(signal)}:null;
+root.currentData=()=>available?{mainBatteryEntry:()=>({state:()=>charging,saverModeActive:()=>saving}),wifiEntry:()=>entry(strength),cellularEntry:()=>entry(signal)}:null;
 root.currentAggregatedData=()=>null;
 const page=new V(grid,430,760),page2=new V(grid,430,760,645),pages=[page,page2];
 page2.anchor=[0,0];
 let prefs={},sw,change,run,logs=[],map={SBRootIconListView:pages,SBIconListView:pages,SBIconScrollView:[grid],SBIconView:icons,SBDockView:[d],_UIBatteryView:[b],_UIStatusBarWifiSignalView:[wifi],_UIStatusBarCellularSignalView:[cell]};
-vm.runInNewContext(JSON.parse(buf).script,{pref:k=>prefs[k],cls:()=>({alloc:()=>new V(),whiteColor(){},systemFontOfSize_weight_(){},colorWithRed_green_blue_alpha_(){}}),views:n=>map[n]||[],log:x=>logs.push(x),onPrefs:f=>change=f,onSwitch:f=>sw=f,whenGone(){},every:(s,f)=>{run=f;return ()=>run=null}});
+vm.runInNewContext(JSON.parse(buf).script,{pref:k=>prefs[k],cls:()=>({alloc:()=>new V(),whiteColor(){return "white"},systemFontOfSize_weight_(){},colorWithRed_green_blue_alpha_(...args){return args.slice(0,3).map(x=>Math.round(x*255)).join(",")}}),views:n=>map[n]||[],log:x=>logs.push(x),onPrefs:f=>change=f,onSwitch:f=>sw=f,whenGone(){},every:(s,f)=>{run=f;return ()=>run=null}});
 assert.deepEqual(logs,[]);assert(d.t[4]>0&&page.t[4]<0&&b.hidden&&wifi.hidden&&cell.hidden);run();
 const ring=root.children.at(-1),check=()=>ring.children.slice(-4).map(v=>v.Alpha);
-assert.deepEqual(check(),[1,1,.25,.25]);signal=4;strength=1;run();
-assert.deepEqual(check(),[1,1,1,1]);assert.equal(ring.children[50].Alpha,.25);
+assert.deepEqual(check(),[1,1,1/3,1/3]);signal=4;strength=1;run();
+assert.deepEqual(check(),[1,1,1,1]);assert.equal(ring.children[50].Alpha,1/3);
 strength=-1;run();assert(!wifi.hidden&&cell.hidden&&ring.children[50].hidden);
 available=false;run();assert(!cell.hidden&&!ring.children[49].hidden);
 available=true;strength=2;run();assert(wifi.hidden&&cell.hidden);
@@ -36,8 +36,18 @@ for(const pct of [0,1,20,50,99,100]){
  level=pct/100;charging=pct<100?1:0;run();
  assert.equal(ring.children[49].Text,String(pct));
  assert.equal(ring.children[48].hidden,pct===100);
- for(const i of [0,24])assert.equal(ring.children.slice(i,i+24).filter(d=>d.Alpha===1).length,Math.round(level*24));
+ const dots=ring.children.slice(0,48);
+ const visible=dots.filter(v=>!v.hidden);
+ assert.equal(visible.length,pct===100?32:34);
+ const progress=visible.map(v=>v.Alpha===1);
+ assert.equal(progress.includes(true),pct>0);
+ assert(!progress.slice(progress.indexOf(false)+1).includes(true)||!progress.includes(false));
+ if(pct===50){assert.equal(progress.filter(Boolean).length,17);assert.equal(dots[0].BackgroundColor,"52,199,89")}
 }
+level=.19;run();assert.equal(ring.children[0].BackgroundColor,"255,59,48");
+saving=true;run();assert.equal(ring.children[0].BackgroundColor,"255,204,0");
+charging=1;run();assert.equal(ring.children[0].BackgroundColor,"52,199,89");
+saving=false;charging=0;level=.65;run();assert.equal(ring.children[0].BackgroundColor,"white");
 assert.deepEqual(grid.t,I);
 for(const v of pages){
  const [ax,ay]=v.anchorPoint(),[s,,,,x,y]=v.t;
@@ -46,7 +56,7 @@ for(const v of pages){
 }
 const third=new V(grid,430,760,1075);pages.push(third);run();assert(third.t[4]<0);
 prefs.diameter=40;prefs.number=false;change();assert.equal(root.children.at(-1).t[0],1.25);assert(root.children.at(-1).children[49].hidden);
-prefs.edge='Trái';change();assert(d.t[4]<0&&page.t[4]>0);wifi.hidden=true;run();assert.deepEqual(cell.t,I);
+assert(root.children.at(-1).children.slice(0,48).every(v=>!v.hidden));prefs.edge='Trái';change();assert(d.t[4]<0&&page.t[4]>0);wifi.hidden=true;run();assert.deepEqual(cell.t,I);
 sw(false);for(const v of [grid,...pages,d,...icons,cell,wifi])assert.deepEqual(v.t,I);assert(!b.hidden&&!run&&!cell.hidden&&!wifi.hidden);
 pages.length=0;sw(true);assert.deepEqual(d.t,I);assert.deepEqual(grid.t,I);sw(false);
 pages.push(page);icons.pop();sw(true);assert.deepEqual(d.t,I);assert.deepEqual(logs,[]);console.log('OK');

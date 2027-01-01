@@ -74,6 +74,9 @@ function clearRing(r){
  try{r.b.setHidden_(false)}catch(e){}
  restore(r);
 }
+// Design measurements from 34306/DuoBar (DuoBarView.m), after O.status.
+// JinSB uses individual UIKit views. The 32 pt canvas is scaled by the user.
+const unit=32/436;
 function makeRing(b){
  const p=b.superview(),[,,w,h]=b.bounds();
  if(!p||w<19||w>42||h>25||p.clipsToBounds()||b.isHidden())return;
@@ -82,16 +85,16 @@ function makeRing(b){
  const r={view,b,stock:[],dots:[]};
  rings.push(r);
  const white=cls('UIColor').whiteColor();
- // Two mirrored arcs, open at the number and at the cellular dots.
  const scale=option('diameter',34,28,40)/32;
  view.setTransform_([scale,0,0,scale,0,0]);
- for(const side of [-1,1])for(let i=0;i<24;i++){
-  const a=(120-79*i/23)*Math.PI/180;
-  const dot=cls('UIView').alloc().initWithFrame_([14.85+side*14*Math.sin(a),14.85-14*Math.cos(a),2.3,2.3]);
-  dot.layer().setCornerRadius_(1.15);view.addSubview_(dot);r.dots.push(dot);
+ for(let i=0;i<48;i++){
+  const angle=151.5+237*i/47, t=angle*Math.PI/180;
+  const radius=163*unit, half=13*unit;
+  const dot=cls('UIView').alloc().initWithFrame_([16+radius*Math.cos(t)-half,16+radius*Math.sin(t)-half,2*half,2*half]);
+  dot.layer().setCornerRadius_(half);view.addSubview_(dot);r.dots.push({dot,angle});
  }
- const label=cls('UILabel').alloc().initWithFrame_([6,0,20,10]);
- label.setTextAlignment_(1);label.setFont_(cls('UIFont').systemFontOfSize_weight_(7.6,.5));label.setTextColor_(white);
+ const label=cls('UILabel').alloc().initWithFrame_([6,11-151*unit,20,10]);
+ label.setTextAlignment_(1);label.setFont_(cls('UIFont').systemFontOfSize_weight_(92*unit,.4));label.setTextColor_(white);
  const bolt=cls('UILabel').alloc().initWithFrame_([-10,8,11,16]);
  bolt.setTextAlignment_(1);bolt.setFont_(cls('UIFont').systemFontOfSize_weight_(10,.5));bolt.setText_('⚡');bolt.setHidden_(true);
  view.addSubview_(bolt);r.bolt=bolt;
@@ -122,14 +125,15 @@ function glyphs(r){
   r.view.addSubview_(v);return v;
  }
  const fan=[];
- for(const [radius,n,threshold] of [[8.6,12,2],[5.1,7,1]]){
-  for(let j=0;j<=n;j++){
-   const angle=1.52*(j/n-.5);
-   fan.push([point(16+radius*Math.sin(angle),20-radius*Math.cos(angle),1.95),threshold]);
+ // Sample the two cubic Wi-Fi strokes, then taper the centre mark.
+ for(const [x0,x1,x2,x3,y,h,n,min] of [[171,205,269,304,194,34,12,2],[199,220,256,277,224,21,7,1]]){
+  for(let i=0;i<=n;i++){
+   const t=i/n,u=1-t,x=u*u*u*x0+3*u*t*(u*x1+t*x2)+t*t*t*x3;
+   fan.push([point(16+(x-237)*unit,16+(y-3*u*t*h-211)*unit,21*unit),min]);
   }
  }
- fan.push([point(16,19.6,2.9),0]);
- r.fan=fan;r.cell=[-7.2,-2.4,2.4,7.2].map(x=>point(16+x,29.3-.044*x*x,2.95));
+ for(const [dy,d] of [[46,39],[57,26],[64,15]])fan.push([point(16,16+dy*unit,d*unit),0]);
+ r.fan=fan;r.cell=[[-94,131],[-35,161],[35,161],[94,131]].map(([x,y])=>point(16+x*unit,16+y*unit,36*unit));
 }
 function restore(r){
  for(const v of r.stock||[])try{v.setHidden_(false)}catch(e){}
@@ -159,30 +163,37 @@ function hideStock(r,state){
  for(const v of r.stock)if(!keep.some(a=>a.isEqual_(v)))v.setHidden_(false);
  r.stock=keep;
 }
-function drawSignals(r){
- const state=statusData(r.b);
- let charging=false;
- try{charging=!!state&&state.data.mainBatteryEntry().state()===1}catch(e){}
- r.bolt.setHidden_(!charging||!enabled('bolt'));
- if(!state||(state.wifi<0&&state.cell<0)){
-  restore(r);
-  if(r.fan){for(const [v] of r.fan)v.setHidden_(true);for(const v of r.cell)v.setHidden_(true)}
-  r.label.setHidden_(false);return;
- }
- if(!r.fan)glyphs(r);
- let tint=cls('UIColor').whiteColor();
+function drawSignals(r,charge){
+ const state=statusData(r.b),level=Math.round(charge*100);
+ let plugged=false,low=false,tint=cls('UIColor').whiteColor();
+ try{const power=state.data.mainBatteryEntry(),n=power.state();plugged=n===1||n===2;low=!!power.saverModeActive()}catch(e){}
+ try{low=low||!!cls('NSProcessInfo').processInfo().isLowPowerModeEnabled()}catch(e){}
  try{tint=state.host.foregroundColor()||tint}catch(e){}
- r.label.setTextColor_(tint);
- r.label.setHidden_(!enabled('number'));
- for(const [v,min] of r.fan){
-  v.setHidden_(state.wifi<0);v.setBackgroundColor_(tint);v.setAlpha_(state.wifi>=min?1:.25);
+ const show=enabled('number')||!state;
+ const key=[level,plugged,low,show,String(tint),state&&state.wifi,state&&state.cell].join('/');
+ if(key!==r.key){
+  const rgb=(a,b,c)=>cls('UIColor').colorWithRed_green_blue_alpha_(a/255,b/255,c/255,1);
+  const paint=plugged?rgb(52,199,89):low?rgb(255,204,0):level<=20?rgb(255,59,48):tint;
+  const faint=/WhiteColorSpace 0 |RGBColorSpace 0 0 0 /.test(String(tint))?56/255:85/255;
+  r.bolt.setHidden_(!plugged||!enabled('bolt'));
+  r.label.setText_(String(level));r.label.setTextColor_(tint);r.label.setHidden_(!show);
+  const gap=level===100?39:34;
+  for(const {dot,angle} of r.dots){
+   const skip=show&&Math.abs(angle-270)<gap;
+   dot.setHidden_(skip);if(skip)continue;
+   const filled=charge>0&&angle<=151.5+237*charge;
+   dot.setBackgroundColor_(filled?paint:tint);dot.setAlpha_(filled?1:faint);
+  }
+  if(!r.fan)glyphs(r);
+  for(const [v,min] of r.fan){
+   v.setHidden_(!state||state.wifi<0);v.setBackgroundColor_(tint);v.setAlpha_(state&&state.wifi>=min?1:faint);
+  }
+  r.cell.forEach((v,i)=>{
+   v.setHidden_(!state);v.setBackgroundColor_(tint);v.setAlpha_(state&&state.cell>i?1:faint);
+  });
+  r.key=key;
  }
- r.cell.forEach((v,i)=>{
-  v.setHidden_(state.cell<0);v.setBackgroundColor_(tint);v.setAlpha_(state.cell>i?1:.25);
-  const x=(i-1.5)*4.8;
-  v.setCenter_([16+x,29.3-.044*x*x]);
- });
- try{hideStock(r,state)}catch(e){restore(r)}
+ if(state){try{hideStock(r,state)}catch(e){restore(r)}}else restore(r);
 }
 function bar(){
  if(!enabled('bar'))return;
@@ -199,12 +210,7 @@ function bar(){
   const r=rings.find(t=>t.b.isEqual_(b))||makeRing(b);
   if(!r)continue;
   if(!same(r.view.center(),b.center()))r.view.setCenter_(b.center());
-  drawSignals(r);
-  const level=Math.round(charge*100);
-  if(level===r.level)continue;
-  r.level=level;r.label.setText_(String(level));
-  const color=cls('UIColor').colorWithRed_green_blue_alpha_(level<=20?1:.14,level<=20?.26:.82,level<=20?.22:.32,1);
-  r.dots.forEach((v,i)=>{v.setBackgroundColor_(color);v.setAlpha_((i%24)<Math.round(charge*24)?1:.22)});
+  drawSignals(r,charge);
  }
 }
 function run(){

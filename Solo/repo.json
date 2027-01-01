@@ -5,12 +5,12 @@
   {
    "id": "vn.solo.home.cards",
    "name": "Solo Việt • Duo",
-   "version": "0.2.3",
+   "version": "0.2.4",
    "author": "Solo Việt • Bản cộng đồng",
-   "description": "DuoBar và Dock dọc. Hai cung pin, số phần trăm phía trên, Wi-Fi ở giữa và bốn chấm sóng bên dưới.",
+   "description": "DuoBar và Dock dọc. Vòng pin theo DuoBar của 34306. Tắt số phần trăm để dùng vòng chữ C.",
    "section": "Màn hình chính",
-   "file": "packages/vn.solo.home.cards-0.2.3.json",
-   "sha256": "9ccd5554205f4a74c3659c2579f20c7c5e3bc76312e2749aadf2bea3155d94e3"
+   "file": "packages/vn.solo.home.cards-0.2.4.json",
+   "sha256": "51d739878d27dd0760c8be228f5599696ab7b2fc37065336edafca164231e69d"
   }
  ]
 }

@@ -195,10 +195,22 @@ editingState=false;run();queue.shift()();checkEdit(false);
 editingState=null;
 const begin=hooks['SBFolderView.scrollViewWillBeginDragging:'],end=hooks['SBFolderView.scrollViewDidEndDecelerating:'];
 grid.offset=0;begin(root,()=>{},grid);grid.offset=430;end(root,()=>{},grid);
-assert.equal(grid.animations['vn.solo.page'].values[1],-6);
+assert(!grid.animationForKey_('vn.solo.page'));
 const reveal=hooks['CSCoverSheetViewController.viewDidDisappear:'];
+reveal(root,()=>{},true);assert(!grid.animationForKey_('vn.solo.reveal'));
+const frozen=page.t.slice(),dockBefore=d.t.slice();
+for(const v of [root,grid,page,d]){
+ v.animationKeys=()=>['transform.scale'];
+ page.t=I;run();assert.deepEqual(page.t,I);assert.deepEqual(d.t,dockBefore);
+ v.animationKeys=()=>[];run();assert.deepEqual(page.t,frozen);
+}
+prefs.systemMotion=false;change();
+grid.offset=0;begin(root,()=>{},grid);grid.offset=430;end(root,()=>{},grid);
+assert.equal(grid.animations['vn.solo.page'].values[1],-6);
 reveal(root,()=>{},true);assert.equal(grid.animations['vn.solo.reveal'].time,.36);
 assert.equal(grid.animations['vn.solo.fade'].values.at(-1),0);
+prefs.systemMotion=true;change();
+for(const id of ['page','fade','reveal'])assert(!grid.animationForKey_('vn.solo.'+id));
 swipe();prefs.edge='Trái';change();assert(!d.hidden&&d.t[4]===-home[4]);assert(pill.t[4]>0);
 prefs.cornerSearch=false;prefs.edgeSwipe=false;change();assert.deepEqual(pill.t,I);
 assert(!root.children.some(v=>v.gestures));prefs.edge='Phải';prefs.edgeSwipe=true;prefs.cornerSearch=true;change();

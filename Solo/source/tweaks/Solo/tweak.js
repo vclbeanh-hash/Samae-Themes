@@ -590,9 +590,11 @@ if(typeof hook==='function'){
  }
 }
 function pageBegin(v,grid){
+ if(systemMotion)return;
  if(scroll&&grid&&grid.isEqual_(scroll))pageStart=grid.contentOffset()[0];
 }
 function pageEnd(v,grid){
+ if(systemMotion)return;
  if(!grid||!scroll||!grid.isEqual_(scroll)||centered)return;
  const start=pageStart;pageStart=null;
  const n=option('bounceSize',6,0,14),now=Date.now();
@@ -610,7 +612,7 @@ for(const name of ['SBFolderView','SBRootFolderView']){
 }
 // Animate only the visible Home Screen, after the system cover sheet disappears.
 listen('CSCoverSheetViewController','viewDidDisappear:',()=>{
- if(!enabled('reveal')||!scroll||!scroll.window()||centered||!motionAllowed())return;
+ if(systemMotion||!enabled('reveal')||!scroll||!scroll.window()||centered||!motionAllowed())return;
  const now=Date.now();if(now-lastReveal<600)return;
  lastReveal=now;
  const speed=option('revealTime',36,20,60)/100;
@@ -712,7 +714,46 @@ function updateCorner(){
  }
 }
 
-let ticks=0;
+// Do not write Home Screen geometry during a system zoom. A status bar
+// handoff also covers transitions whose animations live on a snapshot.
+let ticks=0,systemMotion=true,quietUntil=0;
+function transitioning(){
+ if(!systemMotion||!scroll||!layout.length||editing||settling)return false;
+ if(Date.now()<quietUntil)return true;
+ try{if(scroll.isDragging()||scroll.isDecelerating())return true}catch(e){}
+ const item=dockItem();
+ for(const v of [scroll,scroll.window(),item&&item[0]]){
+  if(!v)continue;
+  try{
+   const keys=v.layer().animationKeys();
+   if(keys&&keys.some(k=>/transform|position|bounds|opacity|zoom|scale/i.test(String(k))))return true;
+  }catch(e){}
+ }
+ for(const [v,t] of layout){
+  if(t[0]<=0)continue;
+  try{
+   const current=v.transform();
+   if(!same(current,t)&&!same(current,I))return true;
+   const keys=v.layer().animationKeys();
+   if(keys&&keys.some(k=>/transform|position|bounds|opacity|zoom|scale/i.test(String(k))))return true;
+  }catch(e){}
+ }
+ return false;
+}
+let skipped=0;
+function periodic(){
+ if(!active)return;
+ let busy=false;
+ try{busy=transitioning()}catch(e){}
+ if(busy){
+  if(++skipped>=2){
+   skipped=0;
+   try{bar(null,false)}catch(e){log('DuoBar: '+e)}
+  }
+  return;
+ }
+ skipped=0;run();
+}
 function run(){
  if(enabled('dock')){
   const state=readEditing();
@@ -727,9 +768,14 @@ function run(){
 }
 let active=true,generation=0,dockPrefs;
 function start(on){
+ systemMotion=enabled('systemMotion');
+ quietUntil=0;skipped=0;pageStart=null;
+ if(systemMotion&&scroll){
+  for(const id of ['page','reveal','fade'])try{scroll.layer().removeAnimationForKey_('vn.solo.'+id)}catch(e){}
+ }
  active=!!on;generation++;if(!active||!enabled('dock')){sample=null;editToken++;editing=false;settling=false}folderTicket++;folderPending=false;folderTarget=null;
  if(!active||!enabled('centerFolder')||!enabled('dock'))undoFolder();
- pending=false;latest=null;if(timer){timer();timer=null}
+ pending=false;latest=null;lastStatus=null;if(timer){timer();timer=null}
  const next=['dock','glass','gridScale','gridY'].map(k=>String(pref(k))).join('/');
  if(!active||next!==dockPrefs)atomic(()=>{undoFolder();reset(layout);scroll=null});
  dockPrefs=next;
@@ -739,18 +785,21 @@ function start(on){
   for(const r of rings)try{if(!same(r.view.transform(),[k,0,0,k,0,0]))r.view.setTransform_([k,0,0,k,0,0])}catch(e){}
  }
  ticks=0;
- if(active&&(enabled('bar')||enabled('dock'))){run();timer=every(3,run)}
+ if(active&&(enabled('bar')||enabled('dock'))){run();timer=every(3,periodic)}
 }
 // Let UIKit finish laying out its active status bar before updating the ring.
-let pending=false,latest=null;
+let pending=false,latest=null,lastStatus=null;
 if(typeof hook==='function'&&cls('STUIStatusBar'))try{
  hook('STUIStatusBar','layoutSubviews',(status,original)=>{
   original();
   if(!active)return;
+  if(systemMotion&&(!lastStatus||!lastStatus.isEqual_(status))){
+   quietUntil=Date.now()+600;lastStatus=status;
+  }
   latest=status;
   if(pending)return;
   pending=true;const token=generation;
-  after(.55,()=>{
+  after(systemMotion ? .7 : .55,()=>{
    if(token!==generation)return;
    const current=latest;latest=null;
    try{if(active&&enabled('bar'))bar(current)}catch(e){log('DuoBar: '+e)}finally{pending=false}

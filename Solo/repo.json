@@ -5,12 +5,12 @@
   {
    "id": "vn.solo.home.cards",
    "name": "Solo Việt • Duo",
-   "version": "0.3.9",
+   "version": "0.3.10",
    "author": "Solo Việt • Bản cộng đồng",
-   "description": "Giữ Dock dọc, hướng icon và kích thước lưới khi chỉnh sửa màn hình chính.",
+   "description": "Ưu tiên hoạt ảnh iOS, hoãn căn lưới khi chuyển ứng dụng. Giữ Dock dọc và DuoBar.",
    "section": "Màn hình chính",
-   "file": "packages/vn.solo.home.cards-0.3.9.json",
-   "sha256": "d6d71be0a0d5cc1f71415ddb4de0aeb048eb27ade44f1923ccafea63dfe777cd"
+   "file": "packages/vn.solo.home.cards-0.3.10.json",
+   "sha256": "219f2f63d3f9c1b97673b6dbf280416a2dfa459d9363a34e788bd03f292df1b2"
   }
  ]
 }

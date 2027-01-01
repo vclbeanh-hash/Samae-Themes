@@ -1,10 +1,10 @@
 {
  "id": "vn.solo.home.cards",
  "name": "Solo Việt • Duo",
- "version": "0.3.9",
+ "version": "0.3.10",
  "author": "Solo Việt • Bản cộng đồng",
  "section": "Màn hình chính",
- "description": "Giữ Dock dọc, hướng icon và kích thước lưới khi chỉnh sửa màn hình chính.",
+ "description": "Ưu tiên hoạt ảnh iOS, hoãn căn lưới khi chuyển ứng dụng. Giữ Dock dọc và DuoBar.",
  "prefs": [
   {
    "key": "bar",
@@ -98,6 +98,12 @@
    "default": true
   },
   {
+   "key": "systemMotion",
+   "kind": "switch",
+   "title": "Ưu tiên hoạt ảnh iOS",
+   "default": true
+  },
+  {
    "key": "motion",
    "title": "Hiệu ứng chuyển động",
    "kind": "switch",
@@ -134,6 +140,10 @@
   {
    "kind": "note",
    "title": "Dành cho Dock thường có 4 ứng dụng. Giữ Dock dọc và kích thước lưới khi chỉnh sửa. Tắt tiện ích để trở về bố cục cũ."
+  },
+  {
+   "kind": "note",
+   "title": "Ưu tiên hoạt ảnh iOS tự tắt độ nảy và hiệu ứng mở khóa của Solo. Dock dọc và DuoBar vẫn hoạt động."
   }
  ]
 }

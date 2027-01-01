@@ -1,15 +1,36 @@
 {
  "id": "vn.solo.home.cards",
  "name": "Solo Việt • Duo",
- "version": "0.2.2",
+ "version": "0.2.3",
  "author": "Solo Việt • Bản cộng đồng",
  "section": "Màn hình chính",
- "description": "DuoBar và Dock dọc. Vẽ Wi-Fi và bốn chấm sóng trong vòng pin theo tín hiệu iOS.",
+ "description": "DuoBar và Dock dọc. Hai cung pin, số phần trăm phía trên, Wi-Fi ở giữa và bốn chấm sóng bên dưới.",
  "prefs": [
   {
    "key": "bar",
    "kind": "switch",
    "title": "DuoBar • Vòng pin",
+   "default": true
+  },
+  {
+   "key": "diameter",
+   "title": "Kích thước DuoBar (điểm)",
+   "kind": "slider",
+   "min": 28,
+   "max": 40,
+   "step": 2,
+   "default": 34
+  },
+  {
+   "key": "number",
+   "title": "Hiện số phần trăm pin",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "bolt",
+   "title": "Tia sét khi đang sạc",
+   "kind": "switch",
    "default": true
   },
   {
@@ -27,6 +48,30 @@
     "Trái"
    ],
    "default": "Phải"
+  },
+  {
+   "key": "glass",
+   "title": "Nền kính mờ cho Dock",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "gridScale",
+   "title": "Tỷ lệ lưới ứng dụng (%)",
+   "kind": "slider",
+   "min": 90,
+   "max": 104,
+   "step": 2,
+   "default": 100
+  },
+  {
+   "key": "gridY",
+   "title": "Dịch lưới theo chiều dọc",
+   "kind": "slider",
+   "min": -60,
+   "max": 60,
+   "step": 2,
+   "default": 0
   },
   {
    "kind": "note",

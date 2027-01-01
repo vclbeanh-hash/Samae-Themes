@@ -4,8 +4,12 @@
 const I=[1,0,0,1,0,0], enabled=k=>![false,0,'0','false'].includes(pref(k));
 const find=n=>cls(n)?views(n):[];
 const same=(a,b)=>a&&a.length===b.length&&b.every((x,i)=>Math.abs(x-a[i])<.001);
-let layout=[], rings=[], timer;
+let layout=[], rings=[], timer, glass;
+function option(k,d,min,max){
+ const v=pref(k);return v==null||!Number.isFinite(Number(v))?d:Math.min(max,Math.max(min,Number(v)));
+}
 function reset(list){
+ if(glass){try{glass.removeFromSuperview()}catch(e){}glass=null}
  for(const [v,t] of list.reverse())try{if(same(v.transform(),t))v.setTransform_(I)}catch(e){}
  list.length=0;
 }
@@ -22,8 +26,11 @@ function pages(grid,W,H){
 }
 function fit(v,W,space,side){
  const [,,w,h]=v.bounds(),[ax,ay]=v.layer().anchorPoint();
- const s=Math.min((W-space-8)/W,(W-space-8)/w);
- return [s,0,0,s,-side*space/2+(1-s)*w*(.5-ax),(1-s)*h*(.5-ay)];
+ const base=Math.min((W-space-8)/W,(W-space-8)/w);
+ const s=Math.min(base+10/W,base*option('gridScale',100,90,104)/100);
+ const limit=Math.max(0,(1-s)*h/2-12);
+ const dy=option('gridY',0,-limit,limit);
+ return [s,0,0,s,-side*space/2+(1-s)*w*(.5-ax),dy+(1-s)*h*(.5-ay)];
 }
 let scroll=null;
 function dock(){
@@ -46,6 +53,15 @@ function dock(){
   if(!lists.length||!lists.every(v=>same(v.transform(),I)))continue;
   const side=pref('edge')==='Trái'?-1:1,k=Math.min(.82,83/h),space=h*k+8;
   const target=side>0?W-space/2:space/2;
+  if([true,1,'1','true'].includes(pref('glass'))){
+   try{
+    const effect=cls('UIBlurEffect').effectWithStyle_(2);
+    glass=cls('UIVisualEffectView').alloc().initWithEffect_(effect);
+    glass.setFrame_([3,3,w-6,h-6]);glass.layer().setCornerRadius_(Math.min(37,(h-6)/2));
+    glass.setClipsToBounds_(true);glass.setUserInteractionEnabled_(false);
+    d.insertSubview_atIndex_(glass,0);whenGone(glass,'setHidden:',1);
+   }catch(e){log('Nền kính: '+e)}
+  }
   scroll=grid;
   for(const v of lists)move(layout,v,fit(v,W,space,side));
   for(const v of icons)move(layout,v,[0,-1,1,0,0,0]);
@@ -61,17 +77,24 @@ function clearRing(r){
 function makeRing(b){
  const p=b.superview(),[,,w,h]=b.bounds();
  if(!p||w<19||w>42||h>25||p.clipsToBounds()||b.isHidden())return;
- const view=cls('UIView').alloc().initWithFrame_([0,0,28,28]);
+ const view=cls('UIView').alloc().initWithFrame_([0,0,32,32]);
  view.setUserInteractionEnabled_(false);
  const r={view,b,stock:[],dots:[]};
  rings.push(r);
  const white=cls('UIColor').whiteColor();
- for(let i=0;i<48;i++){
-  const a=i*Math.PI/24, dot=cls('UIView').alloc().initWithFrame_([12.9+12.7*Math.sin(a),12.9-12.7*Math.cos(a),2.2,2.2]);
-  dot.layer().setCornerRadius_(1.1);dot.setBackgroundColor_(white);view.addSubview_(dot);r.dots.push(dot);
+ // Two mirrored arcs, open at the number and at the cellular dots.
+ const scale=option('diameter',34,28,40)/32;
+ view.setTransform_([scale,0,0,scale,0,0]);
+ for(const side of [-1,1])for(let i=0;i<24;i++){
+  const a=(120-79*i/23)*Math.PI/180;
+  const dot=cls('UIView').alloc().initWithFrame_([14.85+side*14*Math.sin(a),14.85-14*Math.cos(a),2.3,2.3]);
+  dot.layer().setCornerRadius_(1.15);view.addSubview_(dot);r.dots.push(dot);
  }
- const label=cls('UILabel').alloc().initWithFrame_([1,1,26,26]);
- label.setTextAlignment_(1);label.setFont_(cls('UIFont').systemFontOfSize_weight_(11,.55));label.setTextColor_(white);
+ const label=cls('UILabel').alloc().initWithFrame_([6,0,20,10]);
+ label.setTextAlignment_(1);label.setFont_(cls('UIFont').systemFontOfSize_weight_(7.6,.5));label.setTextColor_(white);
+ const bolt=cls('UILabel').alloc().initWithFrame_([-10,8,11,16]);
+ bolt.setTextAlignment_(1);bolt.setFont_(cls('UIFont').systemFontOfSize_weight_(10,.5));bolt.setText_('⚡');bolt.setHidden_(true);
+ view.addSubview_(bolt);r.bolt=bolt;
  view.addSubview_(label);r.label=label;
  view.setCenter_(b.center());p.addSubview_(view);
  whenGone(view,'setHidden:',1);whenGone(b,'setHidden:',0);
@@ -87,7 +110,7 @@ function statusData(b){
    if(!data)continue;
    const read=e=>!e||!e.isEnabled()?-1:e.displayValue();
    const wifi=read(data.wifiEntry()),cell=read(data.cellularEntry());
-   if(Number.isFinite(wifi)&&Number.isFinite(cell))return {host:a,wifi,cell};
+   if(Number.isFinite(wifi)&&Number.isFinite(cell))return {host:a,wifi,cell,data};
   }catch(e){}
  }
  return null;
@@ -99,14 +122,14 @@ function glyphs(r){
   r.view.addSubview_(v);return v;
  }
  const fan=[];
- for(const [radius,n,threshold] of [[8,12,2],[4.6,7,1]]){
+ for(const [radius,n,threshold] of [[8.6,12,2],[5.1,7,1]]){
   for(let j=0;j<=n;j++){
    const angle=1.52*(j/n-.5);
-   fan.push([point(14+radius*Math.sin(angle),15-radius*Math.cos(angle),1.75),threshold]);
+   fan.push([point(16+radius*Math.sin(angle),20-radius*Math.cos(angle),1.95),threshold]);
   }
  }
- fan.push([point(14,14.5,2.6),0]);
- r.fan=fan;r.cell=[-5.7,-1.95,1.95,5.7].map(x=>point(14+x,21.5-.05*x*x,2.45));
+ fan.push([point(16,19.6,2.9),0]);
+ r.fan=fan;r.cell=[-7.2,-2.4,2.4,7.2].map(x=>point(16+x,29.3-.044*x*x,2.95));
 }
 function restore(r){
  for(const v of r.stock||[])try{v.setHidden_(false)}catch(e){}
@@ -138,6 +161,9 @@ function hideStock(r,state){
 }
 function drawSignals(r){
  const state=statusData(r.b);
+ let charging=false;
+ try{charging=!!state&&state.data.mainBatteryEntry().state()===1}catch(e){}
+ r.bolt.setHidden_(!charging||!enabled('bolt'));
  if(!state||(state.wifi<0&&state.cell<0)){
   restore(r);
   if(r.fan){for(const [v] of r.fan)v.setHidden_(true);for(const v of r.cell)v.setHidden_(true)}
@@ -146,14 +172,15 @@ function drawSignals(r){
  if(!r.fan)glyphs(r);
  let tint=cls('UIColor').whiteColor();
  try{tint=state.host.foregroundColor()||tint}catch(e){}
- r.label.setHidden_(true);
+ r.label.setTextColor_(tint);
+ r.label.setHidden_(!enabled('number'));
  for(const [v,min] of r.fan){
   v.setHidden_(state.wifi<0);v.setBackgroundColor_(tint);v.setAlpha_(state.wifi>=min?1:.25);
  }
  r.cell.forEach((v,i)=>{
   v.setHidden_(state.cell<0);v.setBackgroundColor_(tint);v.setAlpha_(state.cell>i?1:.25);
-  const x=(i-1.5)*3.8;
-  v.setCenter_([14+x,(state.wifi<0?15:21.5)-.05*x*x]);
+  const x=(i-1.5)*4.8;
+  v.setCenter_([16+x,29.3-.044*x*x]);
  });
  try{hideStock(r,state)}catch(e){restore(r)}
 }
@@ -176,8 +203,8 @@ function bar(){
   const level=Math.round(charge*100);
   if(level===r.level)continue;
   r.level=level;r.label.setText_(String(level));
-  const color=cls('UIColor').colorWithRed_green_blue_alpha_(level<=20?1:.49,level<=20?.3:.89,level<=20?.27:1,1);
-  r.dots.forEach((v,i)=>{v.setBackgroundColor_(color);v.setAlpha_(i<Math.round(charge*48)?1:.22)});
+  const color=cls('UIColor').colorWithRed_green_blue_alpha_(level<=20?1:.14,level<=20?.26:.82,level<=20?.22:.32,1);
+  r.dots.forEach((v,i)=>{v.setBackgroundColor_(color);v.setAlpha_((i%24)<Math.round(charge*24)?1:.22)});
  }
 }
 function run(){

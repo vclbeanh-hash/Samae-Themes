@@ -5,12 +5,12 @@
   {
    "id": "vn.solo.home.cards",
    "name": "Solo Việt • Duo",
-   "version": "0.2.2",
+   "version": "0.2.3",
    "author": "Solo Việt • Bản cộng đồng",
-   "description": "DuoBar và Dock dọc. Vẽ Wi-Fi và bốn chấm sóng trong vòng pin theo tín hiệu iOS.",
+   "description": "DuoBar và Dock dọc. Hai cung pin, số phần trăm phía trên, Wi-Fi ở giữa và bốn chấm sóng bên dưới.",
    "section": "Màn hình chính",
-   "file": "packages/vn.solo.home.cards-0.2.2.json",
-   "sha256": "702ee5c16570f8edcb11ee8a70963840eade7bb23452222dbe6926767febde32"
+   "file": "packages/vn.solo.home.cards-0.2.3.json",
+   "sha256": "9ccd5554205f4a74c3659c2579f20c7c5e3bc76312e2749aadf2bea3155d94e3"
   }
  ]
 }

@@ -6,17 +6,17 @@ class V{
  constructor(p,w=430,h=932,x=215,y=466){Object.assign(this,{p,w,h,x,y,t:I,hidden:false})}
  bounds(){return [0,0,this.w,this.h]}center(){return [this.x,this.y]}window(){return root}superview(){return this.p}isEqual_(v){return v===this}
  transform(){return this.t}setTransform_(t){this.t=Array.from(t)}isHidden(){return this.hidden}setHidden_(x){this.hidden=x}
- alpha(){return 1}clipsToBounds(){return false}toString(){return 'StatusBar'}chargePercent(){return .72}
+ alpha(){return 1}clipsToBounds(){return false}toString(){return 'StatusBar'}chargePercent(){return level}
  anchorPoint(){return this.anchor||[.5,.5]}layer(){return this}initWithFrame_(){return this}addSubview_(v){v.p=this;(this.children??=[]).push(v)} subviews(){return this.children||[]}setCenter_([x,y]){this.x=x;this.y=y}
  convertPoint_toView_(p){return p}removeFromSuperview(){this.p=null}
 }
 for(const method of ['CornerRadius','UserInteractionEnabled','BackgroundColor','TextAlignment','Font','TextColor','Text','Alpha'])V.prototype['set'+method+'_']=function(x){this[method]=x};
 let root=new V(),d=new V(root,410,110,215,855),grid=new V(root,430,785),icons=Array.from({length:4},()=>new V(d)),b=new V(root,26,14,380,30),wifi=new V(root,20,14,350,30),cell=new V(root,22,14,320,30);
-let strength=3,signal=2,available=true;
+let charging=0,level=.72,strength=3,signal=2,available=true;
 root.toString=()=>'<STUIStatusBar: mock>';root.children=[wifi,cell,b];
 wifi.toString=()=>'<STUIStatusBarWifiSignalView: x>';cell.toString=()=>'<STUIStatusBarDualCellularSignalView: y>';
 const entry=n=>({isEnabled:()=>n>=0,displayValue:()=>n});
-root.currentData=()=>available?{wifiEntry:()=>entry(strength),cellularEntry:()=>entry(signal)}:null;
+root.currentData=()=>available?{mainBatteryEntry:()=>({state:()=>charging}),wifiEntry:()=>entry(strength),cellularEntry:()=>entry(signal)}:null;
 root.currentAggregatedData=()=>null;
 const page=new V(grid,430,760),page2=new V(grid,430,760,645),pages=[page,page2];
 page2.anchor=[0,0];
@@ -25,11 +25,19 @@ vm.runInNewContext(JSON.parse(buf).script,{pref:k=>prefs[k],cls:()=>({alloc:()=>
 assert.deepEqual(logs,[]);assert(d.t[4]>0&&page.t[4]<0&&b.hidden&&wifi.hidden&&cell.hidden);run();
 const ring=root.children.at(-1),check=()=>ring.children.slice(-4).map(v=>v.Alpha);
 assert.deepEqual(check(),[1,1,.25,.25]);signal=4;strength=1;run();
-assert.deepEqual(check(),[1,1,1,1]);assert.equal(ring.children[49].Alpha,.25);
-strength=-1;run();assert(!wifi.hidden&&cell.hidden&&ring.children[49].hidden);
-available=false;run();assert(!cell.hidden&&!ring.children[48].hidden);
+assert.deepEqual(check(),[1,1,1,1]);assert.equal(ring.children[50].Alpha,.25);
+strength=-1;run();assert(!wifi.hidden&&cell.hidden&&ring.children[50].hidden);
+available=false;run();assert(!cell.hidden&&!ring.children[49].hidden);
 available=true;strength=2;run();assert(wifi.hidden&&cell.hidden);
 
+assert.equal(ring.children[49].Text,'72');
+assert(ring.children[48].hidden);
+for(const pct of [0,1,20,50,99,100]){
+ level=pct/100;charging=pct<100?1:0;run();
+ assert.equal(ring.children[49].Text,String(pct));
+ assert.equal(ring.children[48].hidden,pct===100);
+ for(const i of [0,24])assert.equal(ring.children.slice(i,i+24).filter(d=>d.Alpha===1).length,Math.round(level*24));
+}
 assert.deepEqual(grid.t,I);
 for(const v of pages){
  const [ax,ay]=v.anchorPoint(),[s,,,,x,y]=v.t;
@@ -37,6 +45,7 @@ for(const v of pages){
  assert(left>=3&&left+s*430<=339&&top>=60);
 }
 const third=new V(grid,430,760,1075);pages.push(third);run();assert(third.t[4]<0);
+prefs.diameter=40;prefs.number=false;change();assert.equal(root.children.at(-1).t[0],1.25);assert(root.children.at(-1).children[49].hidden);
 prefs.edge='Trái';change();assert(d.t[4]<0&&page.t[4]>0);wifi.hidden=true;run();assert.deepEqual(cell.t,I);
 sw(false);for(const v of [grid,...pages,d,...icons,cell,wifi])assert.deepEqual(v.t,I);assert(!b.hidden&&!run&&!cell.hidden&&!wifi.hidden);
 pages.length=0;sw(true);assert.deepEqual(d.t,I);assert.deepEqual(grid.t,I);sw(false);

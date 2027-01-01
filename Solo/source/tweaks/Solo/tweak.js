@@ -25,31 +25,12 @@ function pages(grid,W,H){
   return w>=W*.88&&w<=W*1.08&&h>H*.52&&h<=H*1.05;
  }).filter((v,i,all)=>!all.some(a=>!a.isEqual_(v)&&inside(v,a)));
 }
-// Read the standalone panel on the same Home Screen. Never remove another package's view.
-let externalHeight=0,appliedHeight=0;
-function standaloneHeight(){
- if(!enabled('dock'))return 0;
- function measure(host){
-  const panel=host&&host.viewWithTag_(7310339);
-  if(!panel||panel.isHidden()||!panel.superview()||!panel.window())return 0;
-  const h=Number(panel.bounds()[3]);
-  return h>=40&&h<=160?Math.round(h):0;
- }
- const current=getSafe(()=>measure(rootHost),0);
- if(current)return current;
- for(const host of views('SBRootFolderView')){
-  const h=getSafe(()=>measure(host),0);
-  if(h){rootHost=host;return h}
- }
- return 0;
-}
 function fit(v,W,space,side){
  const [,,w,h]=v.bounds(),[ax,ay]=v.layer().anchorPoint();
  const base=Math.min((W-space-8)/W,(W-space-8)/w);
  const s=Math.min(base+10/W,base*option('gridScale',100,90,104)/100);
  const limit=Math.max(0,(1-s)*h/2-12);
- // A 120 pt card needs 48 pt at 104% on a 430 pt display. Do not add the manual offset twice.
- const dy=externalHeight?Math.min(limit,Math.max(0,externalHeight-72,option('gridY',0,-60,60))):enabled('carousel')?Math.min(limit,Math.max(44,Math.min(52,limit)+option('gridY',0,-60,60))):option('gridY',0,-limit,limit);
+ const dy=option('gridY',0,-limit,limit);
  return [s,0,0,s,-side*space/2+(1-s)*w*(.5-ax),dy+(1-s)*h*(.5-ay)];
 }
 let scroll=null,scrollSpace=0,scrollSide=1;
@@ -58,7 +39,7 @@ function selectedSide(){
  return value==='trái'||value==='trai'||value==='left'||value==='1'?-1:1;
 }
 function changeSide(side){
- if(scrollSide===side&&appliedHeight===externalHeight)return;
+ if(scrollSide===side)return;
  const dockEntry=layout.find(([,t])=>t[1]>0&&t[2]<0);
  if(!dockEntry)return;
  const d=dockEntry[0],W=d.superview().bounds()[2];
@@ -74,7 +55,7 @@ function changeSide(side){
  }
  undoFolder();
  for(const [entry,t] of edits){entry[0].setTransform_(t);entry[1]=t}
- scrollSide=side;appliedHeight=externalHeight;
+ scrollSide=side;
 }
 function dock(){
  if(!enabled('dock'))return;
@@ -114,7 +95,7 @@ function dock(){
     d.insertSubview_atIndex_(glass,0);whenGone(glass,'setHidden:',1);
    }catch(e){log('Nền kính: '+e)}
   }
-  scroll=grid;scrollSpace=space;scrollSide=side;appliedHeight=externalHeight;
+  scroll=grid;scrollSpace=space;scrollSide=side;
   for(const v of lists)move(layout,v,fit(v,W,space,side));
   for(const v of icons)move(layout,v,[0,-1,1,0,0,0]);
   move(layout,d,[0,k,-k,0,target-x,H/2-y]);
@@ -498,8 +479,6 @@ if(typeof hook==='function'&&cls('UIRefreshControl')&&cls('UISwipeGestureRecogni
   swipeTarget=cls('UIRefreshControl').alloc().init();
   if(swipeTarget){
    hook('UIRefreshControl','beginRefreshing',(v,original)=>{
-    const index=deck?deck.actions.findIndex(t=>t&&v.isEqual_(t)):-1;
-    if(index>=0){if(active)getSafe(()=>transport(index));return}
     if(!v.isEqual_(swipeTarget))return original();
     if(active)try{flipDock()}catch(e){removeEdge()}
    });swipeReady=true;
@@ -554,256 +533,20 @@ function updateCorner(){
  }
 }
 
-// Four local Home Screen pages. No network requests or saved listening history.
-let deck=null,rootHost=null;
-const getSafe=(fn,fallback=null)=>{try{const v=fn();return v==null?fallback:v}catch(e){return fallback}};
-const two=n=>String(n).padStart(2,'0');
-const weekdays=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'];
-function greeting(h){return h<5?'Chúc ngủ ngon':h<11?'Chào buổi sáng':h<14?'Chào buổi trưa':h<18?'Chào buổi chiều':'Chào buổi tối'}
-function dropDeck(){
- if(deck)try{deck.panel.removeFromSuperview()}catch(e){}
- deck=null;
-}
-function player(){return getSafe(()=>cls('SBMediaController').sharedInstance())}
-function transport(index){
- const m=player();if(!m)return;
- const list=index===1?[['togglePlayPauseForEventSource:',0],['togglePlayPause']]:
- [['changeTrack:eventSource:',index-1,0],['changeTrack:',index-1]];
- for(const [name,...args] of list){
-  if(!getSafe(()=>m.respondsToSelector_(name)))continue;
-  m.call(name,...args);
-  const old=deck;
-  after(.4,()=>{if(old&&old===deck&&active)getSafe(()=>updateMedia(old,new Date()))});
-  return;
- }
-}
-function component(name,parent,rect){
- const v=cls(name).alloc().initWithFrame_(rect);
- if(parent)parent.addSubview_(v);return v;
-}
-function buildDeck(host,W,H,side){
- const w=Math.floor(W*.735),h=Math.min(124,Math.max(90,Math.round(H*.132)));
- const top=Math.min(65,Math.max(45,Number(getSafe(()=>host.safeAreaInsets()[0],0))|| (H>=852?59:44)))+6;
- const inset=Math.round(W*.04);
- const panel=component('UIView',null,[side>0?inset:W-inset-w,top,w,h]);
- const s={host,W,H,side,panel,actions:[],cities:[],days:[],lastWeather:0};
- const color=(r,g,b,a=1)=>cls('UIColor').colorWithRed_green_blue_alpha_(r,g,b,a);
- const white=cls('UIColor').whiteColor(),dim=color(.77,.82,.89),ice=color(.56,.86,1);
- panel.layer().setCornerRadius_(22);panel.setClipsToBounds_(true);
- panel.setBackgroundColor_(color(.07,.08,.105,.89));
- const pager=component('UIScrollView',panel,[0,0,w,h]);s.pager=pager;
- pager.setPagingEnabled_(true);pager.setShowsHorizontalScrollIndicator_(false);
- pager.setContentInsetAdjustmentBehavior_(2);pager.setContentSize_([w*4,h]);pager.setDirectionalLockEnabled_(true);
- const [music,clock,sky,week]=[0,1,2,3].map(i=>component('UIView',pager,[w*i,0,w,h]));
- function label(p,x,y,width,height,text,size,weight=.3,fg=white,align=1){
-  const v=component('UILabel',p,[x,y,width,height]);v.setText_(text);v.setTextColor_(fg);v.setTextAlignment_(align);
-  v.setFont_(cls('UIFont').systemFontOfSize_weight_(size,weight));v.setAdjustsFontSizeToFitWidth_(true);v.setMinimumScaleFactor_(.58);return v;
- }
- const art=Math.min(86,h-34,Math.floor(w*.29)),col=art+27;
- s.note=label(music,14,(h-12-art)/2,art,art,'♫',32,.35,ice);
- s.note.setBackgroundColor_(color(.13,.23,.35));s.note.layer().setCornerRadius_(15);s.note.setClipsToBounds_(true);
- s.cover=component('UIImageView',music,[14,(h-12-art)/2,art,art]);
- s.cover.setContentMode_(2);s.cover.setClipsToBounds_(true);s.cover.layer().setCornerRadius_(15);
- s.title=label(music,col,7,w-col-12,24,greeting(new Date().getHours()),17,.55,white,0);
- s.subtitle=label(music,col,29,w-col-12,16,'',12,.15,dim,0);
- const width=(w-col-10)/3;
- for(let i=0;i<3;i++){
-  try{
-  const btn=component('UIButton',music,[col+width*i,h-54,width,42]);
-  const target=cls('UIRefreshControl').alloc().init();s.actions[i]=target;
-  btn.setTintColor_(white);btn.setAccessibilityLabel_(['Bài trước','Phát hoặc tạm dừng','Bài sau'][i]);
-  btn.setImage_forState_(cls('UIImage').systemImageNamed_(['backward.fill','play.fill','forward.fill'][i]),0);
-  if(swipeReady)btn.addTarget_action_forControlEvents_(target,'beginRefreshing',64);
-  if(i===1)s.toggle=btn;
-  }catch(e){s.actions[i]=null;log('Solo 0.3.5 • nút '+i+' '+e)}
- }
- const cities=[['Cupertino','America/Los_Angeles'],['Tokyo','Asia/Tokyo'],['Sydney','Australia/Sydney'],['Paris','Europe/Paris']];
- const slot=(w-18)/4,diam=Math.min(47,slot-9,h-55);
- cities.forEach(([name,zone],i)=>{
-  const x=9+i*slot;
-  const face=component('UIView',clock,[x+(slot-diam)/2,(h-diam-43)/2,diam,diam]);
-  face.layer().setCornerRadius_(diam/2);
-  const marks=[];
-  for(let n=0;n<12;n++){
-   const a=n*Math.PI/6,rad=diam*.398,d=n%3?1.1:2.3;
-   const dot=component('UIView',face,[diam/2+Math.sin(a)*rad-d/2,diam/2-Math.cos(a)*rad-d/2,d,d]);
-   dot.layer().setCornerRadius_(d/2);marks.push(dot);
-  }
-  const hands=[.25,.36].map((part,j)=>{
-   const length=diam*part,thick=j?1.3:2;
-   const shaft=component('UIView',face,[0,0,diam,diam]);
-   const arm=component('UIView',shaft,[(diam-thick)/2,diam/2-length,thick,length+1]);
-   arm.layer().setCornerRadius_(thick/2);return {shaft,arm};
-  });
-  const pin=component('UIView',face,[diam/2-1.6,diam/2-1.6,3.2,3.2]);pin.layer().setCornerRadius_(1.6);pin.setBackgroundColor_(color(1,.6,.12));
-  const y=(h+diam-43)/2+2;
-  label(clock,x,y,slot,14,name,10,.35);
-  const sub=label(clock,x,y+14,slot,13,'',10,.15,dim);
-  s.cities.push({zone,face,marks,hands,sub,white,ink:color(.11,.12,.16)});
- });
- label(sky,14,8,w-28,18,'THỜI TIẾT',11,.5,ice);
- s.temp=label(sky,14,26,w-28,h-61,'—',29,.5);
- s.city=label(sky,12,h-36,w-24,17,'',12,.2,dim);
- s.month=label(week,10,7,w-20,23,'',16,.45);
- const step=(w-20)/7;
- for(let i=0;i<7;i++){
-  const x=10+i*step;
-  label(week,x,31,step,14,['T2','T3','T4','T5','T6','T7','CN'][i],11,.25,dim);
-  const size=Math.min(step-2,h-63,30);
-  const day=label(week,x+(step-size)/2,47,size,size,'',14,.42);
-  day.layer().setCornerRadius_(size/2);day.setClipsToBounds_(true);s.days.push(day);
- }
- for(let i=0;i<4;i++){
-  const dot=component('UIView',pager,[i*w+w/2-14,h-12,28,5]);
-  for(let j=0;j<4;j++){
-   const m=component('UIView',dot,[j*8,0,4,4]);m.layer().setCornerRadius_(2);m.setBackgroundColor_(j===i?white:color(1,1,1,.25));
-  }
- }
- whenGone(panel,'setHidden:',1);host.addSubview_(panel);return s;
-}
-function updateMedia(s,now){
- const m=player(),playing=!!getSafe(()=>m.isPlaying(),false);
- if(s.simple){
-  const info=playing?getSafe(()=>m.nowPlayingInfo()):null;
-  const text=playing?((info&&info.title)||(info&&info.kMRMediaRemoteNowPlayingInfoTitle)||'Đang phát'):greeting(now.getHours());
-  const line=two(now.getHours())+':'+two(now.getMinutes())+'   ·   '+String(text);
-  if(s.line!==line){s.panel.setText_(line);s.line=line}
-  return;
- }
- let info=null,title='',artist='';
- if(playing){
-  info=getSafe(()=>m.nowPlayingInfo())||getSafe(()=>cls('MPNowPlayingInfoCenter').defaultCenter().nowPlayingInfo())||{};
-  title=info.title||info.kMRMediaRemoteNowPlayingInfoTitle||getSafe(()=>m.nowPlayingTitle())||'Đang phát';
-  artist=info.artist||info.kMRMediaRemoteNowPlayingInfoArtist||getSafe(()=>m.nowPlayingArtist())||'';
- }else{
-  title=greeting(now.getHours());artist=weekdays[now.getDay()]+', '+two(now.getDate())+'/'+two(now.getMonth()+1);
- }
- const key=JSON.stringify([playing,String(title),String(artist)]);
- if(s.mediaKey!==key){
-  s.title.setText_(String(title));s.subtitle.setText_(String(artist));
-  s.note.setText_(playing?'♫':now.getHours()>=18||now.getHours()<5?'☾':'☀');
-  if(s.toggle)getSafe(()=>s.toggle.setImage_forState_(cls('UIImage').systemImageNamed_(playing?'pause.fill':'play.fill'),0));
-  s.cover.setImage_(null);s.hasArt=false;s.mediaKey=key;
- }
- if(playing&&!s.hasArt){
-  const art=info.artwork||info.kMRMediaRemoteNowPlayingInfoArtworkData||getSafe(()=>m.nowPlayingArtwork());
-  let img=null;
-  if(art){
-   if(getSafe(()=>art.isKindOfClass_(cls('UIImage'))))img=art;
-   else if(getSafe(()=>art.isKindOfClass_(cls('NSData'))))img=getSafe(()=>cls('UIImage').imageWithData_(art));
-   else img=getSafe(()=>art.imageWithSize_([180,180]));
-  }
-  if(img){s.cover.setImage_(img);s.hasArt=true}
- }
-}
-function updateDates(s,now){
- const minute=Math.floor(now.getTime()/60000);
- if(s.minute===minute)return;
- const stamp=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());
- for(const c of s.cities){
-  const seconds=getSafe(()=>cls('NSTimeZone').timeZoneWithName_(c.zone).secondsFromGMT());
-  let hh,mm;
-  if(Number.isFinite(seconds)){
-   const d=new Date(now.getTime()+seconds*1000);hh=d.getUTCHours();mm=d.getUTCMinutes();
-  }else{
-   const t=Intl.DateTimeFormat('en-GB',{timeZone:c.zone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(now);
-   [hh,mm]=t.split(':').map(Number);
-  }
-  const daylight=hh>=6&&hh<18,ink=daylight?c.ink:c.white;
-  if(c.light!==daylight){
-   c.face.setBackgroundColor_(daylight?c.white:c.ink);
-   for(const v of c.marks)v.setBackgroundColor_(ink);
-   for(const item of c.hands)item.arm.setBackgroundColor_(ink);
-   c.light=daylight;
-  }
-  c.hands.forEach(({shaft},j)=>{
-   const a=(j?mm/60:(hh+mm/60)/12)*2*Math.PI,co=Math.cos(a),si=Math.sin(a);
-   shaft.setTransform_([co,si,-si,co,0,0]);
-  });
-  c.sub.setText_(two(hh)+':'+two(mm));
- }
- if(s.today!==stamp(now)){
-  s.month.setText_('Tháng '+(now.getMonth()+1)+' • '+now.getFullYear());
-  const idx=(now.getDay()+6)%7;
-  s.days.forEach((v,i)=>{
-   const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i-idx);
-   v.setText_(String(d.getDate()));v.setBackgroundColor_(cls('UIColor').colorWithRed_green_blue_alpha_(.12,.47,.94,i===idx?1:0));
-  });
-  s.today=stamp(now);
- }
- s.minute=minute;
-}
-function updateSky(s,now){
- if(now.getTime()-s.lastWeather<120000)return;
- const prefs=getSafe(()=>cls('WeatherPreferences').sharedPreferences());
- const city=getSafe(()=>prefs.localWeatherCity())||getSafe(()=>prefs.savedCities()[0]);
- const c=getSafe(()=>city.temperature().celsius());
- const ok=Number.isFinite(c)&&c>=-100&&c<=65;
- s.temp.setText_(ok?Math.round(c)+'°C':'Chưa có dữ liệu');
- s.city.setText_(ok?String(getSafe(()=>city.name(),'Thời tiết trên máy')):'Mở ứng dụng Thời tiết để kiểm tra');
- s.lastWeather=now.getTime();
-}
-// Attach to the Home Screen, independently of the lifetime of SBDockView.
-function homeHost(){
- const viable=v=>getSafe(()=>v.window()&&!v.isHidden()&&v.alpha()>.01&&v.bounds()[2]>=320&&v.bounds()[3]>v.bounds()[2]*1.45,false);
- if(rootHost&&viable(rootHost))return rootHost;
- rootHost=find('SBRootFolderView').find(viable)||null;
- if(rootHost)return rootHost;
- const d=dockItem(),alt=d&&d[0].superview();
- return alt&&viable(alt)?alt:null;
-}
-function basicCard(host,W,H,side){
- const top=H>=852?65:49;
- const panel=component('UILabel',null,[18,top,W-36,56]);
- panel.setText_(greeting(new Date().getHours()));panel.setTextAlignment_(1);
- panel.setTextColor_(cls('UIColor').whiteColor());
- panel.setBackgroundColor_(cls('UIColor').colorWithRed_green_blue_alpha_(.06,.1,.16,.88));
- panel.layer().setCornerRadius_(19);panel.setClipsToBounds_(true);
- whenGone(panel,'setHidden:',1);host.addSubview_(panel);
- return {host,W,H,side,panel,simple:true,actions:[]};
-}
-function showDeck(){
- if(externalHeight||!enabled('carousel')||!active||!enabled('dock')){dropDeck();return}
- const host=homeHost();
- if(!host){dropDeck();return}
- const [,,W,H]=host.bounds(),side=selectedSide();
- if(H<W*1.45||W>500||W<320){dropDeck();return}
- if(deck&&(!deck.host.isEqual_(host)||deck.W!==W||deck.H!==H||deck.side!==side||!deck.panel.superview()))dropDeck();
- const compact=!dockItem();
- if(deck&&deck.waiting!==compact)dropDeck();
- if(!deck){
-  try{deck=compact?basicCard(host,W,H,side):buildDeck(host,W,H,side)}
-  catch(e){log('Solo 0.3.5 • thẻ dự phòng '+e);deck=basicCard(host,W,H,side)}
-  deck.waiting=compact;
-  log('Solo 0.3.5 • '+(deck.simple?'gọn':'đủ')+' '+W+'x'+H);
- }
- const now=new Date();
- if(deck.panel.isHidden())deck.panel.setHidden_(false);
- if(!centered&&ticks%2===0){
-  const list=host.subviews();
-  if(list.length&&!list[list.length-1].isEqual_(deck.panel))host.bringSubviewToFront_(deck.panel);
- }
- for(const render of (deck.simple?[updateMedia]:[updateMedia,updateDates,updateSky])){
-  try{render(deck,now)}catch(e){if(!deck.warned){log('Thẻ Solo: '+e);deck.warned=true}}
- }
-}
 let ticks=0;
 function run(){
- externalHeight=getSafe(standaloneHeight,0);
- if(externalHeight&&deck)dropDeck();
  try{dock()}catch(e){reset(layout);log('Dock: '+e)}
  try{updateEdge()}catch(e){removeEdge();log('Vuốt Dock: '+e)}
  try{updateCorner()}catch(e){resetCorner();log('Nút tìm kiếm: '+e)}
  try{checkFolder()}catch(e){undoFolder();log('Thư mục: '+e)}
- try{showDeck()}catch(e){log('Thẻ Solo: '+e)}
  try{bar(null,ticks++%4===0)}catch(e){rings.forEach(clearRing);rings=[];log('DuoBar: '+e)}
 }
 let active=true,generation=0,dockPrefs;
 function start(on){
- active=!!on;rootHost=null;if(!active||!enabled('carousel')||!enabled('dock'))dropDeck();generation++;folderTicket++;folderPending=false;folderTarget=null;
+ active=!!on;generation++;folderTicket++;folderPending=false;folderTarget=null;
  if(!active||!enabled('centerFolder')||!enabled('dock'))undoFolder();
  pending=false;latest=null;if(timer){timer();timer=null}
- const next=['dock','glass','gridScale','gridY','carousel'].map(k=>String(pref(k))).join('/');
+ const next=['dock','glass','gridScale','gridY'].map(k=>String(pref(k))).join('/');
  if(!active||next!==dockPrefs){undoFolder();reset(layout);scroll=null}
  dockPrefs=next;
  if(!active||!enabled('bar')){rings.forEach(clearRing);rings=[]}

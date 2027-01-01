@@ -5,12 +5,12 @@
   {
    "id": "vn.solo.home.cards",
    "name": "Solo Việt • Duo",
-   "version": "0.3.5",
+   "version": "0.3.0",
    "author": "Solo Việt • Bản cộng đồng",
-   "description": "Tự ẩn thẻ tích hợp và hạ lưới khi có Thẻ riêng. Giữ Dock dọc và DuoBar.",
+   "description": "Vuốt ẩn và hiện Dock, tìm kiếm ở góc, nảy khi chuyển trang và hiệu ứng mở khóa. Bản thử iOS 27.",
    "section": "Màn hình chính",
-   "file": "packages/vn.solo.home.cards-0.3.5.json",
-   "sha256": "bdcfba1f326a5584d7b89c2b2aa75ac318c726971f2800d70c918d027cf16d5f"
+   "file": "packages/vn.solo.home.cards-0.3.0.json",
+   "sha256": "0f3799d73aad4785f6cdacab09d6638569e5a294b757fd8fc264740bc95d6a47"
   }
  ]
 }

@@ -1,10 +1,10 @@
 {
  "id": "vn.solo.home.cards",
  "name": "Solo Việt • Duo",
- "version": "0.3.6",
+ "version": "0.3.7",
  "author": "Solo Việt • Bản cộng đồng",
  "section": "Màn hình chính",
- "description": "Giữ lưới khi mở và thoát ứng dụng. Dock trượt ngang, giữ hướng icon. Bản thử từ 0.3.0.",
+ "description": "Dock tạm nằm ngang khi sửa màn hình. Giảm xử lý trong lúc mở và thoát ứng dụng.",
  "prefs": [
   {
    "key": "bar",
@@ -133,7 +133,7 @@
   },
   {
    "kind": "note",
-   "title": "Dành cho Dock thường có 4 ứng dụng. Tắt Dock dọc trước khi sắp xếp lại icon. Tắt tiện ích để trở về bố cục cũ."
+   "title": "Dành cho Dock thường có 4 ứng dụng. Khi sửa màn hình, Dock tạm nằm ngang. Bấm Xong để trở lại Dock dọc. Tắt tiện ích để trở về bố cục cũ."
   }
  ]
 }

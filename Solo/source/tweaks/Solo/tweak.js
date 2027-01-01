@@ -77,9 +77,9 @@ function repairDock(item){
  repair(item);
  for(const entry of layout)if(entry[1][1]<0&&inside(entry[0],item[0]))repair(entry);
 }
-function dock(){atomic(syncLayout)}
+function dock(){if(!editing&&!settling&&enabled('dock'))atomic(syncLayout)}
 function syncLayout(){
- if(!enabled('dock'))return;
+ if(editing||settling||!enabled('dock'))return;
  if(layout.length){
   const item=dockItem(),win=scroll&&scroll.window();
   if(item&&win&&item[0].window()&&win.isEqual_(item[0].window())){
@@ -466,23 +466,47 @@ function listen(name,method,handler){
   });return true;
  }catch(e){return false}
 }
-// Repair before the next frame, without polling every icon on every layout.
-// A pressed Dock icon can lose its counter-rotation independently of the Dock.
-listen('SBIconView','setHighlighted:',v=>{
- if(writing||!layout.length)return;
- const entry=layout.find(([a,t])=>t[1]<0&&v.isEqual_(a));
- if(entry)atomic(()=>repair(entry));
-});
-listen('SBDockView','layoutSubviews',v=>{
- if(writing||!layout.length)return;
- const item=dockItem();
- if(item&&v.isEqual_(item[0]))atomic(()=>repairDock(item));
-});
-listen('SBRootIconListView','layoutSubviews',v=>{
- if(writing||!layout.length)return;
- const entry=layout.find(([a,t])=>t[0]>0&&v.isEqual_(a));
- if(entry)atomic(()=>repair(entry));
-});
+// SpringBoard owns the icon transforms during editing. Release our layout
+// before jiggle starts and reacquire the current four icons after Done.
+let editing=false,settling=false,editToken=0;
+function readEditing(){
+ try{
+  const state=cls('SBIconController').sharedInstance().isEditing();
+  if(state===true||state===1)return true;
+  if(state===false||state===0)return false;
+ }catch(e){}
+ return null;
+}
+function editMode(on){
+ if(on===editing)return;
+ editing=on;
+ const token=++editToken;
+ settling=!on;
+ if(on){
+  folderTicket++;folderPending=false;folderTarget=null;
+  atomic(()=>{undoFolder();reset(layout);scroll=null});
+  return;
+ }
+ after(.45,()=>{
+  if(token!==editToken||!active)return;
+  settling=false;
+  if(readEditing()===true){editMode(true);return}
+  if(enabled('dock'))run();
+ });
+}
+if(typeof hook==='function'){
+ for(const method of ['setIsEditing:','setIsEditing:animated:','setEditing:','setEditing:animated:']){
+  try{
+   hook('SBIconController',method,(v,original,...args)=>{
+    const on=args[0]===true||args[0]===1;
+    if(active&&on)try{editMode(true)}catch(e){log('Solo edit '+e)}
+    const result=original(...args);
+    if(active&&!on)editMode(false);
+    return result;
+   });
+  }catch(e){}
+ }
+}
 function pageBegin(v,grid){
  if(scroll&&grid&&grid.isEqual_(scroll))pageStart=grid.contentOffset()[0];
 }
@@ -608,6 +632,10 @@ function updateCorner(){
 
 let ticks=0;
 function run(){
+ if(enabled('dock')){
+  const state=readEditing();
+  if(state!==null)editMode(state);
+ }
  try{dock()}catch(e){log('Dock: '+e)}
  try{updateEdge()}catch(e){removeEdge();log('Vuốt Dock: '+e)}
  try{updateCorner()}catch(e){resetCorner();log('Nút tìm kiếm: '+e)}
@@ -616,7 +644,7 @@ function run(){
 }
 let active=true,generation=0,dockPrefs;
 function start(on){
- active=!!on;generation++;folderTicket++;folderPending=false;folderTarget=null;
+ active=!!on;generation++;if(!active){editToken++;editing=false;settling=false}folderTicket++;folderPending=false;folderTarget=null;
  if(!active||!enabled('centerFolder')||!enabled('dock'))undoFolder();
  pending=false;latest=null;if(timer){timer();timer=null}
  const next=['dock','glass','gridScale','gridY'].map(k=>String(pref(k))).join('/');
@@ -635,14 +663,14 @@ let pending=false,latest=null;
 if(typeof hook==='function'&&cls('STUIStatusBar'))try{
  hook('STUIStatusBar','layoutSubviews',(status,original)=>{
   original();
-  if(!active||!enabled('bar'))return;
+  if(!active)return;
   latest=status;
   if(pending)return;
   pending=true;const token=generation;
-  after(.15,()=>{
+  after(.55,()=>{
    if(token!==generation)return;
    const current=latest;latest=null;
-   try{if(active)bar(current)}catch(e){log('DuoBar: '+e)}finally{pending=false}
+   try{if(active&&enabled('bar'))bar(current)}catch(e){log('DuoBar: '+e)}finally{pending=false}
   });
  });
 }catch(e){log('DuoBar: '+e)}

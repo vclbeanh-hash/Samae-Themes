@@ -5,12 +5,12 @@
   {
    "id": "vn.solo.home.cards",
    "name": "Solo Việt • Duo",
-   "version": "0.3.6",
+   "version": "0.3.7",
    "author": "Solo Việt • Bản cộng đồng",
-   "description": "Giữ lưới khi mở và thoát ứng dụng. Dock trượt ngang, giữ hướng icon. Bản thử từ 0.3.0.",
+   "description": "Dock tạm nằm ngang khi sửa màn hình. Giảm xử lý trong lúc mở và thoát ứng dụng.",
    "section": "Màn hình chính",
-   "file": "packages/vn.solo.home.cards-0.3.6.json",
-   "sha256": "5399afb08be0d862e69de593f3453fc3828483df3d05b36c589f1a9299f6485c"
+   "file": "packages/vn.solo.home.cards-0.3.7.json",
+   "sha256": "1aa61cc5d96cc3ae80027e86d48abf179f40f688a652bf23870ad46039c9b677"
   }
  ]
 }

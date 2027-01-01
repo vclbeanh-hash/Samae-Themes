@@ -28,9 +28,9 @@ root.currentData=()=>available?{mainBatteryEntry:()=>({state:()=>charging,saverM
 root.currentAggregatedData=()=>null;
 const page=new V(grid,430,760),page2=new V(grid,430,760,645),pages=[page,page2];
 page2.anchor=[0,0];
-let prefs={},sw,change,run,logs=[],map={SBRootIconListView:pages,SBIconListView:pages,SBIconScrollView:[grid],SBIconView:icons,SBDockView:[d],_UIBatteryView:[b],_UIStatusBarWifiSignalView:[wifi],_UIStatusBarCellularSignalView:[cell]};
+let editingState=null;let prefs={},sw,change,run,logs=[],map={SBRootIconListView:pages,SBIconListView:pages,SBIconScrollView:[grid],SBIconView:icons,SBDockView:[d],_UIBatteryView:[b],_UIStatusBarWifiSignalView:[wifi],_UIStatusBarCellularSignalView:[cell]};
 let layoutBar,queue=[],hooks={};
-vm.runInNewContext(JSON.parse(buf).script,{hook:(c,m,f)=>{hooks[c+"."+m]=f;if(c==="STUIStatusBar")layoutBar=f},after:(s,f)=>queue.push(f),pref:k=>prefs[k],cls:()=>({animationWithKeyPath_:()=>new V(),alloc:()=>new V(),whiteColor(){return "white"},systemFontOfSize_weight_(){},colorWithRed_green_blue_alpha_(...args){return args.slice(0,3).map(x=>Math.round(x*255)).join(",")}}),views:n=>map[n]||[],log:x=>logs.push(x),onPrefs:f=>change=f,onSwitch:f=>sw=f,whenGone(){},every:(s,f)=>{run=f;return ()=>run=null}});
+vm.runInNewContext(JSON.parse(buf).script,{hook:(c,m,f)=>{hooks[c+"."+m]=f;if(c==="STUIStatusBar")layoutBar=f},after:(s,f)=>queue.push(f),pref:k=>prefs[k],cls:()=>({sharedInstance:()=>({isEditing:()=>editingState}),animationWithKeyPath_:()=>new V(),alloc:()=>new V(),whiteColor(){return "white"},systemFontOfSize_weight_(){},colorWithRed_green_blue_alpha_(...args){return args.slice(0,3).map(x=>Math.round(x*255)).join(",")}}),views:n=>map[n]||[],log:x=>logs.push(x),onPrefs:f=>change=f,onSwitch:f=>sw=f,whenGone(){},every:(s,f)=>{run=f;return ()=>run=null}});
 assert.deepEqual(logs,[]);assert(d.t[4]>0&&page.t[4]<0&&b.hidden&&wifi.hidden&&cell.hidden);run();
 const ring=root.children.at(-1),check=()=>ring.children.slice(-4).map(v=>v.Alpha);
 assert.deepEqual(check(),[1,1,1/3,1/3]);signal=4;strength=1;run();
@@ -137,7 +137,6 @@ assert.deepEqual(pad.gestures.map(g=>g.direction),[4,8]);
 let otherAction=0;trigger(new V(),()=>otherAction++);assert.equal(otherAction,1);
 const swipe=()=>trigger(pad.gestures[0].target,()=>assert.fail('Unexpected system action'));
 const home=d.t.slice(),upright=icons.map(v=>v.t.slice()),basePage=page.t.slice();
-const dockLayout=hooks['SBDockView.layoutSubviews'],pageLayout=hooks['SBRootIconListView.layoutSubviews'];
 for(let i=0;i<50;i++){
  swipe();assert(d.t[4]>home[4]+85);assert(!d.hidden);
  run();assert(d.t[4]>home[4]+85);assert.deepEqual(d.t.slice(0,4),home.slice(0,4));
@@ -149,18 +148,31 @@ const zoom=[.88,0,0,.88,2,4];
 for(let i=0;i<100;i++){
  page.t=zoom;icons[0].t=zoom;run();
  assert.deepEqual(d.t,home);assert.deepEqual(page.t,zoom);assert.deepEqual(icons[0].t,zoom);
- pageLayout(page,()=>page.t=I);dockLayout(d,()=>icons[0].t=I);
+ page.t=I;icons[0].t=I;run();
  assert.deepEqual(page.t,basePage);assert.deepEqual(icons.map(v=>v.t),upright);
 }
-const press=hooks['SBIconView.setHighlighted:'];
-for(const icon of icons){
- press(icon,()=>icon.t=I,true);assert.deepEqual(icons.map(v=>v.t),upright);
- press(icon,()=>icon.t=I,false);assert.deepEqual(icons.map(v=>v.t),upright);
-}
+assert(!hooks['SBIconView.setHighlighted:']&&!hooks['SBDockView.layoutSubviews']&&!hooks['SBRootIconListView.layoutSubviews']);
 const entries=pages.splice(0);run();assert.deepEqual(d.t,home);assert.deepEqual(page.t,basePage);
 pages.push(...entries);
 swipe();prefs.edgeSwipe=false;change();assert.deepEqual(d.t,home);
 prefs.edgeSwipe=true;change();
+const edit=hooks['SBIconController.setIsEditing:animated:'];
+for(let i=0;i<50;i++){
+ edit(root,(on,animated)=>{assert(on&&animated);assert.deepEqual(d.t,I)},true,true);
+ for(const v of [...pages,...icons,d])assert.deepEqual(v.t,I);
+ icons[0].t=zoom;run();assert.deepEqual(icons[0].t,zoom);assert.deepEqual(d.t,I);
+ icons[0].t=I;
+ edit(root,()=>{},false,true);run();assert.deepEqual(d.t,I);
+ if(i===1){
+  edit(root,()=>{},true,true);queue.shift()();assert.deepEqual(d.t,I);
+  edit(root,()=>{},false,true);
+ }
+ queue.shift()();assert.deepEqual(d.t,home);assert.deepEqual(page.t,basePage);
+ assert.deepEqual(icons.map(v=>v.t),upright);
+}
+editingState=true;run();assert.deepEqual(d.t,I);
+editingState=false;run();assert.deepEqual(d.t,I);queue.shift()();assert.deepEqual(d.t,home);
+editingState=null;
 const begin=hooks['SBFolderView.scrollViewWillBeginDragging:'],end=hooks['SBFolderView.scrollViewDidEndDecelerating:'];
 grid.offset=0;begin(root,()=>{},grid);grid.offset=430;end(root,()=>{},grid);
 assert.equal(grid.animations['vn.solo.page'].values[1],-6);

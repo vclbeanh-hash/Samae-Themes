@@ -5,12 +5,12 @@
   {
    "id": "vn.solo.home.cards",
    "name": "Solo Việt • Duo",
-   "version": "0.2.6",
+   "version": "0.2.7",
    "author": "Solo Việt • Bản cộng đồng",
-   "description": "DuoBar và Dock dọc. Cập nhật riêng pin, Wi-Fi và sóng. Thêm tùy chọn pin xanh trên 20%.",
+   "description": "Căn giữa thư mục khi mở và giữ Dock dọc khi đóng. Có thể tắt riêng trong cài đặt.",
    "section": "Màn hình chính",
-   "file": "packages/vn.solo.home.cards-0.2.6.json",
-   "sha256": "26a6acebfda72e6776bfe3d68998b9bd09e7868c235aa5868225c8821d9e3227"
+   "file": "packages/vn.solo.home.cards-0.2.7.json",
+   "sha256": "5555b970092e98189e728b5476ea9978184cd0b06c7fecdab2c11425ab8fd584"
   }
  ]
 }

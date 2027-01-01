@@ -291,16 +291,106 @@ function bar(extra,full=false){
   }
  }
 }
+// Keep the folder adjustment separate from Dock and icon page transforms.
+let folderHooked=false,centered=null,folderPending=false,folderTicket=0,folderTarget=null;
+const folderTypes=['SBFloatyFolderView','SBHFloatyFolderView'];
+function undoFolder(){
+ const old=centered;centered=null;
+ if(old)try{if(same(old.v.transform(),old.t))old.v.setTransform_(I)}catch(e){}
+}
+function readyFolder(){
+ return active&&layout.length&&enabled('dock')&&enabled('centerFolder');
+}
+function alignFolder(v){
+ if(!readyFolder()||!v||!v.window()||v.isHidden()||v.alpha()<.1){
+  if(centered&&(!v||centered.v.isEqual_(v)))undoFolder();
+  return;
+ }
+ const win=v.window(),parent=v.superview(),[x,,width,height]=win.bounds();
+ if(!parent||width>=height||width>500||width<300){undoFolder();return}
+ if(centered&&!centered.v.isEqual_(v))undoFolder();
+ const transform=v.transform();
+ if(centered&&!same(transform,centered.t))centered=null;
+ if(!centered&&!same(transform,I))return;
+ const [l,t,w,h]=v.bounds();
+ if(w<width*.52||h<height*.22)return;
+ // A fullscreen folder may contain a narrower panel. Measure its fixed viewport,
+ // never a moving page, individual icon or text label.
+ let panel=v;
+ if(w>width*.91){
+  const children=v.subviews();
+  const candidate=children.find(c=>{
+   const [,,cw,ch]=c.bounds();
+   return !c.isHidden()&&cw>=width*.55&&cw<=width*.9&&ch>=height*.25&&ch<=height*.78;
+  });
+  if(candidate)panel=candidate;
+ }
+ const [px,py,pw,ph]=panel.bounds();
+ const mid=panel.convertPoint_toView_([px+pw/2,py+ph/2],win);
+ if(!mid||!mid.every(Number.isFinite))return;
+ const delta=x+width/2-mid[0];
+ if(Math.abs(delta)<.6)return;
+ const a=win.convertPoint_toView_(mid,parent);
+ const b=win.convertPoint_toView_([x+width/2,mid[1]],parent);
+ const dx=transform[4]+b[0]-a[0];
+ if(!Number.isFinite(dx)||Math.abs(dx)>width*.23||Math.abs(b[1]-a[1])>1)return;
+ if(Math.abs(dx)<.6){undoFolder();return}
+ const next=[1,0,0,1,dx,0];
+ v.setTransform_(next);centered={v,t:next};
+}
+function queueFolder(v){
+ if(!readyFolder())return;
+ folderTarget=v;
+ if(folderPending)return;
+ folderPending=true;
+ const ticket=folderTicket;
+ after(.08,()=>{
+  if(ticket!==folderTicket)return;
+  const target=folderTarget;folderTarget=null;
+  try{alignFolder(target)}catch(e){undoFolder();log('Thư mục: '+e)}
+  finally{folderPending=false}
+ });
+}
+function checkFolder(){
+ if(!readyFolder()){undoFolder();return}
+ if(centered&&(!centered.v.window()||centered.v.isHidden()))undoFolder();
+ if(!centered&&!folderPending&&(!folderHooked||ticks===0)){
+  for(const name of folderTypes){
+   const v=find(name).find(f=>f.window()&&!f.isHidden()&&f.alpha()>.1);
+   if(v){queueFolder(v);break}
+  }
+ }
+}
+if(typeof hook==='function')for(const name of folderTypes){
+ if(!cls(name))continue;
+ try{
+  hook(name,'layoutSubviews',(v,original)=>{original();queueFolder(v)});
+  folderHooked=true;
+  hook(name,'didMoveToWindow',(v,original)=>{
+   original();
+   if(v.window())queueFolder(v);
+   else{
+    if(folderTarget&&folderTarget.isEqual_(v)){folderTarget=null;folderTicket++;folderPending=false}
+    if(centered&&centered.v.isEqual_(v))undoFolder();
+   }
+  });
+  break;
+ }catch(e){log('Thư mục: '+e)}
+}
+
 let ticks=0;
 function run(){
  try{dock()}catch(e){reset(layout);log('Dock: '+e)}
+ try{checkFolder()}catch(e){undoFolder();log('Thư mục: '+e)}
  try{bar(null,ticks++%4===0)}catch(e){rings.forEach(clearRing);rings=[];log('DuoBar: '+e)}
 }
 let active=true,generation=0,dockPrefs;
 function start(on){
- active=!!on;generation++;pending=false;latest=null;if(timer){timer();timer=null}
+ active=!!on;generation++;folderTicket++;folderPending=false;folderTarget=null;
+ if(!active||!enabled('centerFolder')||!enabled('dock'))undoFolder();
+ pending=false;latest=null;if(timer){timer();timer=null}
  const next=['dock','edge','glass','gridScale','gridY'].map(k=>String(pref(k))).join('/');
- if(!active||next!==dockPrefs){reset(layout);scroll=null}
+ if(!active||next!==dockPrefs){undoFolder();reset(layout);scroll=null}
  dockPrefs=next;
  if(!active||!enabled('bar')){rings.forEach(clearRing);rings=[]}
  else{

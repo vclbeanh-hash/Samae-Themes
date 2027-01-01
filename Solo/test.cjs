@@ -21,8 +21,8 @@ root.currentAggregatedData=()=>null;
 const page=new V(grid,430,760),page2=new V(grid,430,760,645),pages=[page,page2];
 page2.anchor=[0,0];
 let prefs={},sw,change,run,logs=[],map={SBRootIconListView:pages,SBIconListView:pages,SBIconScrollView:[grid],SBIconView:icons,SBDockView:[d],_UIBatteryView:[b],_UIStatusBarWifiSignalView:[wifi],_UIStatusBarCellularSignalView:[cell]};
-let layoutBar,queue=[];
-vm.runInNewContext(JSON.parse(buf).script,{hook:(c,m,f)=>layoutBar=f,after:(s,f)=>queue.push(f),pref:k=>prefs[k],cls:()=>({alloc:()=>new V(),whiteColor(){return "white"},systemFontOfSize_weight_(){},colorWithRed_green_blue_alpha_(...args){return args.slice(0,3).map(x=>Math.round(x*255)).join(",")}}),views:n=>map[n]||[],log:x=>logs.push(x),onPrefs:f=>change=f,onSwitch:f=>sw=f,whenGone(){},every:(s,f)=>{run=f;return ()=>run=null}});
+let layoutBar,queue=[],hooks={};
+vm.runInNewContext(JSON.parse(buf).script,{hook:(c,m,f)=>{hooks[c+"."+m]=f;if(c==="STUIStatusBar")layoutBar=f},after:(s,f)=>queue.push(f),pref:k=>prefs[k],cls:()=>({alloc:()=>new V(),whiteColor(){return "white"},systemFontOfSize_weight_(){},colorWithRed_green_blue_alpha_(...args){return args.slice(0,3).map(x=>Math.round(x*255)).join(",")}}),views:n=>map[n]||[],log:x=>logs.push(x),onPrefs:f=>change=f,onSwitch:f=>sw=f,whenGone(){},every:(s,f)=>{run=f;return ()=>run=null}});
 assert.deepEqual(logs,[]);assert(d.t[4]>0&&page.t[4]<0&&b.hidden&&wifi.hidden&&cell.hidden);run();
 const ring=root.children.at(-1),check=()=>ring.children.slice(-4).map(v=>v.Alpha);
 assert.deepEqual(check(),[1,1,1/3,1/3]);signal=4;strength=1;run();
@@ -92,10 +92,38 @@ other.window=()=>null;incoming.window=()=>null;
 layoutBar(root,()=>{});queue.shift()();assert(!other.hidden&&b.hidden);
 assert.deepEqual(logs,[]);
 
+// Folder bounds modelled on the submitted screenshot, with mirrored left Dock.
+const fl=hooks['SBFloatyFolderView.layoutSubviews'],fw=hooks['SBFloatyFolderView.didMoveToWindow'];
+function folderTest(left,full){
+ const folder=new V(root,full?430:326,full?932:372,full?215:left?261:169,466);
+ const panel=full?new V(folder,326,372,left?261:169,466):folder;
+ if(full)folder.children=[panel];
+ let attached=true;
+ folder.window=()=>attached?root:null;
+ panel.convertPoint_toView_=()=>[panel.x+folder.t[4],panel.y];
+ const unchanged=d.t.slice(),base=page.t.slice();
+ for(let i=0;i<25;i++){
+  attached=true;fw(folder,()=>{});fl(folder,()=>{});fl(folder,()=>{});
+  assert.equal(queue.length,1);queue.shift()();
+  assert.equal(panel.x+folder.t[4],215);assert.equal(folder.t[5],0);
+  fl(folder,()=>{});queue.shift()();assert.equal(panel.x+folder.t[4],215);
+  attached=false;fw(folder,()=>{});
+  assert.deepEqual(folder.t,I);assert.deepEqual(d.t,unchanged);assert.deepEqual(page.t,base);
+ }
+ attached=true;fl(folder,()=>{});attached=false;fw(folder,()=>{});queue.shift()();
+ assert.deepEqual(folder.t,I);
+ attached=true;folder.t=[.8,0,0,.8,0,0];fl(folder,()=>{});queue.shift()();
+ assert.equal(folder.t[0],.8);
+ folder.t=I;fl(folder,()=>{});queue.shift()();prefs.centerFolder=false;change();
+ assert.deepEqual(folder.t,I);fl(folder,()=>{});assert.equal(queue.length,0);
+ prefs.centerFolder=true;change();
+}
+folderTest(false,false);folderTest(false,true);
+
 const third=new V(grid,430,760,1075);pages.push(third);grid.isDragging=()=>true;run();assert.deepEqual(third.t,I);
 grid.isDragging=()=>false;grid.isDecelerating=()=>false;run();assert(third.t[4]<0);
 prefs.diameter=40;prefs.number=false;change();assert.equal(root.children.at(-1).t[0],1.25);assert(root.children.at(-1).children[49].hidden);
-assert(root.children.at(-1).children.slice(0,48).every(v=>!v.hidden));prefs.edge='Trái';change();assert(d.t[4]<0&&page.t[4]>0);wifi.hidden=true;run();assert.deepEqual(cell.t,I);
+assert(root.children.at(-1).children.slice(0,48).every(v=>!v.hidden));prefs.edge='Trái';change();assert(d.t[4]<0&&page.t[4]>0);folderTest(true,false);folderTest(true,true);wifi.hidden=true;run();assert.deepEqual(cell.t,I);
 layoutBar(root,()=>{});sw(false);queue.shift()();assert(!b.hidden);for(const v of [grid,...pages,d,...icons,cell,wifi])assert.deepEqual(v.t,I);assert(!b.hidden&&!run&&!cell.hidden&&!wifi.hidden);
 pages.length=0;sw(true);assert.deepEqual(d.t,I);assert.deepEqual(grid.t,I);sw(false);
 pages.push(page);icons.pop();sw(true);assert.deepEqual(d.t,I);assert.deepEqual(logs,[]);console.log('OK');

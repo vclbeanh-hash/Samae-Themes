@@ -134,7 +134,7 @@ function syncLayout(){
     d.insertSubview_atIndex_(glass,0);whenGone(glass,'setHidden:',1);
    }catch(e){log('Nền kính: '+e)}
   }
-  scroll=grid;scrollSpace=space;scrollSide=side;
+  sample=icons[0];scroll=grid;scrollSpace=space;scrollSide=side;
   for(const v of lists)move(layout,v,fit(v,W,space,side));
   for(const v of icons)move(layout,v,[0,-1,1,0,0,0]);
   move(layout,d,[0,k,-k,0,target-x,H/2-y]);
@@ -469,13 +469,45 @@ function listen(name,method,handler){
 // SpringBoard owns the icon transforms during editing. Release our layout
 // before jiggle starts and reacquire the current four icons after Done.
 let editing=false,settling=false,editToken=0;
+// The controller can report false even while the icon views are jiggling.
+// Keep a sample across reset so we can also observe the end of editing.
+let sample=null;
 function readEditing(){
+ let state=null;
  try{
-  const state=cls('SBIconController').sharedInstance().isEditing();
-  if(state===true||state===1)return true;
-  if(state===false||state===0)return false;
+  const value=cls('SBIconController').sharedInstance().isEditing();
+  if(value===true||value===1)return true;
+  if(value===false||value===0)state=false;
  }catch(e){}
- return null;
+ if(sample)try{
+  if(!sample.window())sample=null;
+ }catch(e){sample=null}
+ if(!sample&&(editing||settling||!layout.length)){
+  try{sample=find('SBIconView').find(v=>v.window()&&!v.isHidden())}catch(e){}
+ }
+ if(sample){
+  for(const key of ['isEditing','isJittering','isShowingCloseBox']){
+   try{
+    const value=sample[key]();
+    if(value===true||value===1)return true;
+    if(value===false||value===0)state=false;
+   }catch(e){}
+  }
+ }
+ // Look for a visible icon removal control if private getters are absent.
+ for(const name of ['SBIconCloseBoxView','SBIconViewRemovalButton','SBIconDeleteButton']){
+  try{
+   for(const button of find(name)){
+    if(!button.window()||button.isHidden()||button.alpha()<.1)continue;
+    let v=button.superview();
+    for(let i=0;v&&i<6;i++,v=v.superview()){
+     if(v.isHidden()||v.alpha()<.1)break;
+     if(/IconView[ :;>]/.test(String(v)))return true;
+    }
+   }
+  }catch(e){}
+ }
+ return state;
 }
 function editMode(on){
  if(on===editing)return;
@@ -495,13 +527,17 @@ function editMode(on){
  });
 }
 if(typeof hook==='function'){
- for(const method of ['setIsEditing:','setIsEditing:animated:','setEditing:','setEditing:animated:']){
+ for(const [owner,methods] of [
+  ['SBIconController',['setIsEditing:','setIsEditing:animated:','setEditing:','setEditing:animated:']],
+  ['SBRootFolderController',['setEditing:animated:','setEditing:']],
+  ['SBIconView',['setIsEditing:animated:','setEditing:animated:','setIsJittering:','setJittering:','setShowsCloseBox:animated:']]
+ ])for(const method of methods){
   try{
-   hook('SBIconController',method,(v,original,...args)=>{
+   hook(owner,method,(v,original,...args)=>{
     const on=args[0]===true||args[0]===1;
-    if(active&&on)try{editMode(true)}catch(e){log('Solo edit '+e)}
+    if(active&&on&&!editing&&enabled('dock'))try{if(owner==='SBIconView')sample=v;editMode(true)}catch(e){log('Solo edit '+e)}
     const result=original(...args);
-    if(active&&!on)editMode(false);
+    if(active&&!on&&editing)editMode(false);
     return result;
    });
   }catch(e){}
@@ -644,7 +680,7 @@ function run(){
 }
 let active=true,generation=0,dockPrefs;
 function start(on){
- active=!!on;generation++;if(!active){editToken++;editing=false;settling=false}folderTicket++;folderPending=false;folderTarget=null;
+ active=!!on;generation++;if(!active){sample=null;editToken++;editing=false;settling=false}folderTicket++;folderPending=false;folderTarget=null;
  if(!active||!enabled('centerFolder')||!enabled('dock'))undoFolder();
  pending=false;latest=null;if(timer){timer();timer=null}
  const next=['dock','glass','gridScale','gridY'].map(k=>String(pref(k))).join('/');

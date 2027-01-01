@@ -5,12 +5,12 @@
   {
    "id": "vn.solo.home.cards",
    "name": "Solo Việt • Duo",
-   "version": "0.3.7",
+   "version": "0.3.8",
    "author": "Solo Việt • Bản cộng đồng",
-   "description": "Dock tạm nằm ngang khi sửa màn hình. Giảm xử lý trong lúc mở và thoát ứng dụng.",
+   "description": "Nhận biết chế độ sửa từ icon và nút gỡ. Tạm đưa Dock về ngang khi chỉnh sửa.",
    "section": "Màn hình chính",
-   "file": "packages/vn.solo.home.cards-0.3.7.json",
-   "sha256": "1aa61cc5d96cc3ae80027e86d48abf179f40f688a652bf23870ad46039c9b677"
+   "file": "packages/vn.solo.home.cards-0.3.8.json",
+   "sha256": "fcad023da33046d97c3306a4fb83d8b4e1324c0b8ba82b5b2025cfb8a83c298f"
   }
  ]
 }

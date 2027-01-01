@@ -173,6 +173,21 @@ for(let i=0;i<50;i++){
 editingState=true;run();assert.deepEqual(d.t,I);
 editingState=false;run();assert.deepEqual(d.t,I);queue.shift()();assert.deepEqual(d.t,home);
 editingState=null;
+// iOS reports false at the controller while Dock icons are editing.
+editingState=false;
+const iconEdit=hooks['SBIconView.setIsEditing:animated:'];
+for(let i=0;i<50;i++){
+ iconEdit(icons[0],()=>{assert.deepEqual(d.t,I);icons[0].isEditing=()=>true},true,true);
+ run();assert.deepEqual(d.t,I);assert.deepEqual(page.t,I);
+ iconEdit(icons[0],()=>icons[0].isEditing=()=>false,false,true);
+ queue.shift()();assert.deepEqual(d.t,home);
+}
+icons[0].isJittering=()=>true;run();assert.deepEqual(d.t,I);
+icons[0].isJittering=()=>false;run();queue.shift()();assert.deepEqual(d.t,home);
+const minus=new V(icons[0]);icons[0].toString=()=>'<SBIconView: dock>';
+map.SBIconCloseBoxView=[minus];run();assert.deepEqual(d.t,I);
+minus.hidden=true;run();queue.shift()();assert.deepEqual(d.t,home);
+editingState=null;
 const begin=hooks['SBFolderView.scrollViewWillBeginDragging:'],end=hooks['SBFolderView.scrollViewDidEndDecelerating:'];
 grid.offset=0;begin(root,()=>{},grid);grid.offset=430;end(root,()=>{},grid);
 assert.equal(grid.animations['vn.solo.page'].values[1],-6);

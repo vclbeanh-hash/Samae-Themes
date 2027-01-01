@@ -1,10 +1,10 @@
 {
  "id": "vn.solo.home.cards",
  "name": "Solo Việt • Duo",
- "version": "0.2.7",
+ "version": "0.2.8",
  "author": "Solo Việt • Bản cộng đồng",
  "section": "Màn hình chính",
- "description": "Căn giữa thư mục khi mở và giữ Dock dọc khi đóng. Có thể tắt riêng trong cài đặt.",
+ "description": "Đổi bên Dock và lưới cùng lúc, tự kiểm tra lại vị trí sau khi vuốt trang.",
  "prefs": [
   {
    "key": "bar",

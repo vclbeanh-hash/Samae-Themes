@@ -123,7 +123,15 @@ folderTest(false,false);folderTest(false,true);
 const third=new V(grid,430,760,1075);pages.push(third);grid.isDragging=()=>true;run();assert.deepEqual(third.t,I);
 grid.isDragging=()=>false;grid.isDecelerating=()=>false;run();assert(third.t[4]<0);
 prefs.diameter=40;prefs.number=false;change();assert.equal(root.children.at(-1).t[0],1.25);assert(root.children.at(-1).children[49].hidden);
-assert(root.children.at(-1).children.slice(0,48).every(v=>!v.hidden));prefs.edge='Trái';change();assert(d.t[4]<0&&page.t[4]>0);folderTest(true,false);folderTest(true,true);wifi.hidden=true;run();assert.deepEqual(cell.t,I);
+assert(root.children.at(-1).children.slice(0,48).every(v=>!v.hidden));prefs.edge='Trái';change();assert(d.t[4]<0&&page.t[4]>0);const savedMap=map.SBDockView;map.SBDockView=[];
+for(let n=0;n<50;n++){
+ prefs.edge='Phải';change();assert(d.t[4]>0&&pages.every(v=>v.t[4]<0||v===page2));assert(third.t[4]<0);
+ prefs.edge='Tra\u0301i';change();assert(d.t[4]<0&&page.t[4]>0&&third.t[4]>0);
+}
+grid.isDragging=()=>true;prefs.edge='Phải';change();assert(d.t[4]<0);
+grid.isDragging=()=>false;queue.shift()();assert(d.t[4]>0);
+prefs.edge='Trái';run();assert(d.t[4]<0&&page.t[4]>0);map.SBDockView=savedMap;
+folderTest(true,false);folderTest(true,true);wifi.hidden=true;run();assert.deepEqual(cell.t,I);
 layoutBar(root,()=>{});sw(false);queue.shift()();assert(!b.hidden);for(const v of [grid,...pages,d,...icons,cell,wifi])assert.deepEqual(v.t,I);assert(!b.hidden&&!run&&!cell.hidden&&!wifi.hidden);
 pages.length=0;sw(true);assert.deepEqual(d.t,I);assert.deepEqual(grid.t,I);sw(false);
 pages.push(page);icons.pop();sw(true);assert.deepEqual(d.t,I);assert.deepEqual(logs,[]);console.log('OK');

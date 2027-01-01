@@ -33,11 +33,35 @@ function fit(v,W,space,side){
  return [s,0,0,s,-side*space/2+(1-s)*w*(.5-ax),dy+(1-s)*h*(.5-ay)];
 }
 let scroll=null,scrollSpace=0,scrollSide=1;
+function selectedSide(){
+ const value=String(pref('edge')||'').trim().normalize('NFC').toLowerCase();
+ return value==='trái'||value==='trai'||value==='left'||value==='1'?-1:1;
+}
+function changeSide(side){
+ if(scrollSide===side)return;
+ const dockEntry=layout.find(([,t])=>t[1]>0&&t[2]<0);
+ if(!dockEntry)return;
+ const d=dockEntry[0],W=d.superview().bounds()[2];
+ const tx=(side>0?W-scrollSpace/2:scrollSpace/2)-d.center()[0];
+ const edits=[];
+ for(const entry of layout){
+  const [v,t]=entry;
+  if(entry===dockEntry){
+   const next=t.slice();next[4]=tx;edits.push([entry,next]);
+  }else if(t[0]>0&&t[3]>0){
+   edits.push([entry,fit(v,W,scrollSpace,side)]);
+  }
+ }
+ undoFolder();
+ for(const [entry,t] of edits){entry[0].setTransform_(t);entry[1]=t}
+ scrollSide=side;
+}
 function dock(){
  if(!enabled('dock'))return;
  if(layout.length){
   try{if(scroll&&scroll.window()&&(scroll.isDragging()||scroll.isDecelerating()))return}catch(e){}
   if(scroll&&scroll.window()&&layout.every(([v,t])=>v.window()&&same(v.transform(),t))&&layout[0][0].window().bounds()[2]<layout[0][0].window().bounds()[3]){
+   changeSide(selectedSide());
    const [,,W,H]=scroll.window().bounds(), current=pages(scroll,W,H);
    if(current.length){
     const added=current.filter(v=>!layout.some(([a])=>v.isEqual_(a)));
@@ -59,7 +83,7 @@ function dock(){
   if(!grid||icons.length!==4||![grid,...icons].every(v=>same(v.transform(),I)))continue;
   const lists=pages(grid,W,H);
   if(!lists.length||!lists.every(v=>same(v.transform(),I)))continue;
-  const side=pref('edge')==='Trái'?-1:1,k=Math.min(.82,83/h),space=h*k+8;
+  const side=selectedSide(),k=Math.min(.82,83/h),space=h*k+8;
   const target=side>0?W-space/2:space/2;
   if([true,1,'1','true'].includes(pref('glass'))){
    try{
@@ -389,7 +413,7 @@ function start(on){
  active=!!on;generation++;folderTicket++;folderPending=false;folderTarget=null;
  if(!active||!enabled('centerFolder')||!enabled('dock'))undoFolder();
  pending=false;latest=null;if(timer){timer();timer=null}
- const next=['dock','edge','glass','gridScale','gridY'].map(k=>String(pref(k))).join('/');
+ const next=['dock','glass','gridScale','gridY'].map(k=>String(pref(k))).join('/');
  if(!active||next!==dockPrefs){undoFolder();reset(layout);scroll=null}
  dockPrefs=next;
  if(!active||!enabled('bar')){rings.forEach(clearRing);rings=[]}
@@ -416,5 +440,13 @@ if(typeof hook==='function'&&cls('STUIStatusBar'))try{
   });
  });
 }catch(e){log('DuoBar: '+e)}
-onPrefs(()=>start(active));onSwitch(start);start(true);
+onPrefs(()=>{
+ start(active);
+ const token=generation;
+ if(active&&enabled('dock')&&scrollSide!==selectedSide())after(.45,()=>{
+  if(active&&token===generation&&enabled('dock')&&(!layout.length||scrollSide!==selectedSide())){
+   try{dock()}catch(e){reset(layout);log('Dock: '+e)}
+  }
+ });
+});onSwitch(start);start(true);
 })();

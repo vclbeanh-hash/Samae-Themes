@@ -1,11 +1,21 @@
 {
  "id": "vn.solo.home.cards",
  "name": "Solo Việt • Duo",
- "version": "0.3.0",
+ "version": "0.3.1",
  "author": "Solo Việt • Bản cộng đồng",
  "section": "Màn hình chính",
- "description": "Vuốt ẩn và hiện Dock, tìm kiếm ở góc, nảy khi chuyển trang và hiệu ứng mở khóa. Bản thử iOS 27.",
+ "description": "Thẻ Solo phía trên với Mini Player, lời chào, bốn đồng hồ, thời tiết và lịch tuần.",
  "prefs": [
+  {
+   "key": "carousel",
+   "title": "Thẻ Solo phía trên",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "kind": "note",
+   "title": "Vuốt ngang giữa Nhạc, Đồng hồ, Thời tiết và Lịch. Khi dừng phát, thẻ đầu hiện lời chào. Bật Dock dọc để dành chỗ cho thẻ."
+  },
   {
    "key": "bar",
    "kind": "switch",

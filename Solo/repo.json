@@ -5,12 +5,12 @@
   {
    "id": "vn.solo.home.cards",
    "name": "Solo Việt • Duo",
-   "version": "0.3.0",
+   "version": "0.3.1",
    "author": "Solo Việt • Bản cộng đồng",
-   "description": "Vuốt ẩn và hiện Dock, tìm kiếm ở góc, nảy khi chuyển trang và hiệu ứng mở khóa. Bản thử iOS 27.",
+   "description": "Thẻ Solo phía trên với Mini Player, lời chào, bốn đồng hồ, thời tiết và lịch tuần.",
    "section": "Màn hình chính",
-   "file": "packages/vn.solo.home.cards-0.3.0.json",
-   "sha256": "0f3799d73aad4785f6cdacab09d6638569e5a294b757fd8fc264740bc95d6a47"
+   "file": "packages/vn.solo.home.cards-0.3.1.json",
+   "sha256": "788534e05952db62409192b5e3351df3b82ea7ea11ef4eda3961d9a300a4638f"
   }
  ]
 }

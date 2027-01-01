@@ -15,10 +15,13 @@ class V{
  bounds(){return [0,0,this.w,this.h]}center(){return [this.x,this.y]}window(){return root}superview(){return this.p}isEqual_(v){return v===this}
  transform(){return this.t}setTransform_(t){this.t=Array.from(t)}isHidden(){return this.hidden}setHidden_(x){this.hidden=x}
  alpha(){return 1}clipsToBounds(){return false}toString(){return 'StatusBar'}chargePercent(){return level}
- anchorPoint(){return this.anchor||[.5,.5]}layer(){return this}initWithFrame_(){return this}addSubview_(v){v.p=this;(this.children??=[]).push(v)} subviews(){return this.children||[]}setCenter_([x,y]){this.x=x;this.y=y}
+ anchorPoint(){return this.anchor||[.5,.5]}layer(){return this}initWithFrame_(f){this.frame=f;return this}
+ setImage_forState_(v){this.image=v}
+ addTarget_action_forControlEvents_(t){this.target=t}
+addSubview_(v){v.p=this;(this.children??=[]).push(v)} subviews(){return this.children||[]}setCenter_([x,y]){this.x=x;this.y=y}
  convertPoint_toView_(p){return p}removeFromSuperview(){if(this.p)this.p.children=this.p.subviews().filter(v=>v!==this);this.p=null}
 }
-for(const method of ['CornerRadius','UserInteractionEnabled','BackgroundColor','TextAlignment','Font','TextColor','Text','Alpha'])V.prototype['set'+method+'_']=function(x){this[method]=x};
+for(const method of [...'ClipsToBounds AdjustsFontSizeToFitWidth MinimumScaleFactor ContentMode TintColor AccessibilityLabel Image PagingEnabled ContentInsetAdjustmentBehavior ContentSize DirectionalLockEnabled ShowsHorizontalScrollIndicator'.split(' '),'CornerRadius','UserInteractionEnabled','BackgroundColor','TextAlignment','Font','TextColor','Text','Alpha'])V.prototype['set'+method+'_']=function(x){this[method]=x};
 let root=new V(),d=new V(root,410,110,215,855),grid=new V(root,430,785),icons=Array.from({length:4},()=>new V(d)),b=new V(root,26,14,380,30),wifi=new V(root,20,14,350,30),cell=new V(root,22,14,320,30);
 let saving=false,charging=0,level=.72,strength=3,signal=2,available=true;
 root.toString=()=>'<STUIStatusBar: mock>';root.children=[wifi,cell,b];
@@ -28,9 +31,20 @@ root.currentData=()=>available?{mainBatteryEntry:()=>({state:()=>charging,saverM
 root.currentAggregatedData=()=>null;
 const page=new V(grid,430,760),page2=new V(grid,430,760,645),pages=[page,page2];
 page2.anchor=[0,0];
-let prefs={},sw,change,run,logs=[],map={SBRootIconListView:pages,SBIconListView:pages,SBIconScrollView:[grid],SBIconView:icons,SBDockView:[d],_UIBatteryView:[b],_UIStatusBarWifiSignalView:[wifi],_UIStatusBarCellularSignalView:[cell]};
+let prefs={carousel:false},sw,change,run,logs=[],map={SBRootIconListView:pages,SBIconListView:pages,SBIconScrollView:[grid],SBIconView:icons,SBDockView:[d],_UIBatteryView:[b],_UIStatusBarWifiSignalView:[wifi],_UIStatusBarCellularSignalView:[cell]};
 let layoutBar,queue=[],hooks={};
-vm.runInNewContext(JSON.parse(buf).script,{hook:(c,m,f)=>{hooks[c+"."+m]=f;if(c==="STUIStatusBar")layoutBar=f},after:(s,f)=>queue.push(f),pref:k=>prefs[k],cls:()=>({animationWithKeyPath_:()=>new V(),alloc:()=>new V(),whiteColor(){return "white"},systemFontOfSize_weight_(){},colorWithRed_green_blue_alpha_(...args){return args.slice(0,3).map(x=>Math.round(x*255)).join(",")}}),views:n=>map[n]||[],log:x=>logs.push(x),onPrefs:f=>change=f,onSwitch:f=>sw=f,whenGone(){},every:(s,f)=>{run=f;return ()=>run=null}});
+const commands=[];
+let playing=false,hasWeather=true,track='Bài thử';
+const picture={isKindOfClass_:()=>true};
+const samplePlayer={isPlaying:()=>playing,nowPlayingInfo:()=>({title:track,artist:'Nghệ sĩ',artwork:picture}),respondsToSelector_:()=>true,call:(...args)=>commands.push(args)};
+const mockClasses={
+ SBMediaController:{sharedInstance:()=>samplePlayer},
+ WeatherPreferences:{sharedPreferences:()=>({localWeatherCity:()=>hasWeather?{temperature:()=>({celsius:()=>25.6}),name:()=>'Huế'}:null})},
+ UIImage:{systemImageNamed_:x=>x},
+ NSTimeZone:{timeZoneWithName_:z=>({secondsFromGMT:()=>({'Asia/Tokyo':9,'Europe/Paris':1,'America/Los_Angeles':-8,'Australia/Sydney':11}[z]*3600)})}
+};
+
+vm.runInNewContext(JSON.parse(buf).script,{hook:(c,m,f)=>{hooks[c+"."+m]=f;if(c==="STUIStatusBar")layoutBar=f},after:(s,f)=>queue.push(f),pref:k=>prefs[k],cls:name=>mockClasses[name]||({animationWithKeyPath_:()=>new V(),alloc:()=>new V(),whiteColor(){return "white"},systemFontOfSize_weight_(){},colorWithRed_green_blue_alpha_(...args){return args.slice(0,3).map(x=>Math.round(x*255)).join(",")}}),views:n=>map[n]||[],log:x=>logs.push(x),onPrefs:f=>change=f,onSwitch:f=>sw=f,whenGone(){},every:(s,f)=>{run=f;return ()=>run=null}});
 assert.deepEqual(logs,[]);assert(d.t[4]>0&&page.t[4]<0&&b.hidden&&wifi.hidden&&cell.hidden);run();
 const ring=root.children.at(-1),check=()=>ring.children.slice(-4).map(v=>v.Alpha);
 assert.deepEqual(check(),[1,1,1/3,1/3]);signal=4;strength=1;run();
@@ -147,6 +161,29 @@ assert.equal(grid.animations['vn.solo.fade'].values.at(-1),0);
 swipe();prefs.edge='Trái';change();assert(!d.hidden);assert(pill.t[4]>0);
 prefs.cornerSearch=false;prefs.edgeSwipe=false;change();assert.deepEqual(pill.t,I);
 assert(!root.children.some(v=>v.gestures));prefs.edge='Phải';prefs.edgeSwipe=true;prefs.cornerSearch=true;change();
+
+function topCard(){
+ const panel=root.children.find(v=>v.children?.some(a=>a.PagingEnabled));
+ return panel.children[0];
+}
+prefs.carousel=true;change();
+assert.deepEqual(logs,[]);
+const carousel=topCard(),[music,world,weather,calendar]=carousel.children;
+assert.equal(carousel.ContentSize[0],carousel.frame[2]*4);
+assert.equal(world.children.length,12);assert.equal(calendar.children.length,15);
+assert.equal(weather.children[1].Text,'26°C');assert.equal(weather.children[2].Text,'Huế');
+assert.match(music.children[2].Text,/Chào|Chúc/);
+playing=true;run();assert.equal(music.children[2].Text,track);assert.equal(music.children[1].Image,picture);
+assert.equal(music.children[5].image,'pause.fill');
+for(const btn of music.children.slice(4)){trigger(btn.target,()=>assert.fail());queue.shift()()}
+assert.deepEqual(commands,[['changeTrack:eventSource:',-1,0],['togglePlayPauseForEventSource:',0],['changeTrack:eventSource:',1,0]]);
+track='Bài khác';run();assert.equal(music.children[2].Text,track);
+playing=false;run();assert.equal(music.children[1].Image,null);assert.equal(music.children[5].image,'play.fill');
+assert.equal(topCard(),carousel);
+hasWeather=false;prefs.carousel=false;change();assert.equal(carousel.p.p,null);
+prefs.carousel=true;change();assert.equal(topCard().children[2].children[1].Text,'Chưa có dữ liệu');
+prefs.dock=false;change();assert(!root.children.some(v=>v.children?.some(a=>a.PagingEnabled)));
+prefs.dock=true;prefs.carousel=false;change();assert.deepEqual(logs,[]);
 
 const third=new V(grid,430,760,1075);pages.push(third);grid.isDragging=()=>true;run();assert.deepEqual(third.t,I);
 grid.isDragging=()=>false;grid.isDecelerating=()=>false;run();assert(third.t[4]<0);

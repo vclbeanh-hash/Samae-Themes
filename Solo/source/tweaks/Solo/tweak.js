@@ -25,12 +25,31 @@ function pages(grid,W,H){
   return w>=W*.88&&w<=W*1.08&&h>H*.52&&h<=H*1.05;
  }).filter((v,i,all)=>!all.some(a=>!a.isEqual_(v)&&inside(v,a)));
 }
+// Read the standalone panel on the same Home Screen. Never remove another package's view.
+let externalHeight=0,appliedHeight=0;
+function standaloneHeight(){
+ if(!enabled('dock'))return 0;
+ function measure(host){
+  const panel=host&&host.viewWithTag_(7310339);
+  if(!panel||panel.isHidden()||!panel.superview()||!panel.window())return 0;
+  const h=Number(panel.bounds()[3]);
+  return h>=40&&h<=160?Math.round(h):0;
+ }
+ const current=getSafe(()=>measure(rootHost),0);
+ if(current)return current;
+ for(const host of views('SBRootFolderView')){
+  const h=getSafe(()=>measure(host),0);
+  if(h){rootHost=host;return h}
+ }
+ return 0;
+}
 function fit(v,W,space,side){
  const [,,w,h]=v.bounds(),[ax,ay]=v.layer().anchorPoint();
  const base=Math.min((W-space-8)/W,(W-space-8)/w);
  const s=Math.min(base+10/W,base*option('gridScale',100,90,104)/100);
  const limit=Math.max(0,(1-s)*h/2-12);
- const dy=enabled('carousel')?Math.min(limit,Math.max(44,Math.min(52,limit)+option('gridY',0,-60,60))):option('gridY',0,-limit,limit);
+ // A 120 pt card needs 48 pt at 104% on a 430 pt display. Do not add the manual offset twice.
+ const dy=externalHeight?Math.min(limit,Math.max(0,externalHeight-72,option('gridY',0,-60,60))):enabled('carousel')?Math.min(limit,Math.max(44,Math.min(52,limit)+option('gridY',0,-60,60))):option('gridY',0,-limit,limit);
  return [s,0,0,s,-side*space/2+(1-s)*w*(.5-ax),dy+(1-s)*h*(.5-ay)];
 }
 let scroll=null,scrollSpace=0,scrollSide=1;
@@ -39,7 +58,7 @@ function selectedSide(){
  return value==='trái'||value==='trai'||value==='left'||value==='1'?-1:1;
 }
 function changeSide(side){
- if(scrollSide===side)return;
+ if(scrollSide===side&&appliedHeight===externalHeight)return;
  const dockEntry=layout.find(([,t])=>t[1]>0&&t[2]<0);
  if(!dockEntry)return;
  const d=dockEntry[0],W=d.superview().bounds()[2];
@@ -55,7 +74,7 @@ function changeSide(side){
  }
  undoFolder();
  for(const [entry,t] of edits){entry[0].setTransform_(t);entry[1]=t}
- scrollSide=side;
+ scrollSide=side;appliedHeight=externalHeight;
 }
 function dock(){
  if(!enabled('dock'))return;
@@ -95,7 +114,7 @@ function dock(){
     d.insertSubview_atIndex_(glass,0);whenGone(glass,'setHidden:',1);
    }catch(e){log('Nền kính: '+e)}
   }
-  scroll=grid;scrollSpace=space;scrollSide=side;
+  scroll=grid;scrollSpace=space;scrollSide=side;appliedHeight=externalHeight;
   for(const v of lists)move(layout,v,fit(v,W,space,side));
   for(const v of icons)move(layout,v,[0,-1,1,0,0,0]);
   move(layout,d,[0,k,-k,0,target-x,H/2-y]);
@@ -596,7 +615,7 @@ function buildDeck(host,W,H,side){
   btn.setImage_forState_(cls('UIImage').systemImageNamed_(['backward.fill','play.fill','forward.fill'][i]),0);
   if(swipeReady)btn.addTarget_action_forControlEvents_(target,'beginRefreshing',64);
   if(i===1)s.toggle=btn;
-  }catch(e){s.actions[i]=null;log('Solo 0.3.2 • nút '+i+' '+e)}
+  }catch(e){s.actions[i]=null;log('Solo 0.3.5 • nút '+i+' '+e)}
  }
  const cities=[['Cupertino','America/Los_Angeles'],['Tokyo','Asia/Tokyo'],['Sydney','Australia/Sydney'],['Paris','Europe/Paris']];
  const slot=(w-18)/4,diam=Math.min(47,slot-9,h-55);
@@ -744,7 +763,7 @@ function basicCard(host,W,H,side){
  return {host,W,H,side,panel,simple:true,actions:[]};
 }
 function showDeck(){
- if(!enabled('carousel')||!active||!enabled('dock')){dropDeck();return}
+ if(externalHeight||!enabled('carousel')||!active||!enabled('dock')){dropDeck();return}
  const host=homeHost();
  if(!host){dropDeck();return}
  const [,,W,H]=host.bounds(),side=selectedSide();
@@ -754,9 +773,9 @@ function showDeck(){
  if(deck&&deck.waiting!==compact)dropDeck();
  if(!deck){
   try{deck=compact?basicCard(host,W,H,side):buildDeck(host,W,H,side)}
-  catch(e){log('Solo 0.3.2 • thẻ dự phòng '+e);deck=basicCard(host,W,H,side)}
+  catch(e){log('Solo 0.3.5 • thẻ dự phòng '+e);deck=basicCard(host,W,H,side)}
   deck.waiting=compact;
-  log('Solo 0.3.2 • '+(deck.simple?'gọn':'đủ')+' '+W+'x'+H);
+  log('Solo 0.3.5 • '+(deck.simple?'gọn':'đủ')+' '+W+'x'+H);
  }
  const now=new Date();
  if(deck.panel.isHidden())deck.panel.setHidden_(false);
@@ -770,6 +789,8 @@ function showDeck(){
 }
 let ticks=0;
 function run(){
+ externalHeight=getSafe(standaloneHeight,0);
+ if(externalHeight&&deck)dropDeck();
  try{dock()}catch(e){reset(layout);log('Dock: '+e)}
  try{updateEdge()}catch(e){removeEdge();log('Vuốt Dock: '+e)}
  try{updateCorner()}catch(e){resetCorner();log('Nút tìm kiếm: '+e)}

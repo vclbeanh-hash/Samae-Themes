@@ -44,7 +44,7 @@ const mockClasses={
  NSTimeZone:{timeZoneWithName_:z=>({secondsFromGMT:()=>({'Asia/Tokyo':9,'Europe/Paris':1,'America/Los_Angeles':-8,'Australia/Sydney':11}[z]*3600)})}
 };
 
-vm.runInNewContext(JSON.parse(buf).script,{hook:(c,m,f)=>{hooks[c+"."+m]=f;if(c==="STUIStatusBar")layoutBar=f},after:(s,f)=>queue.push(f),pref:k=>prefs[k],cls:name=>mockClasses[name]||({animationWithKeyPath_:()=>new V(),alloc:()=>new V(),whiteColor(){return "white"},systemFontOfSize_weight_(){},colorWithRed_green_blue_alpha_(...args){return args.slice(0,3).map(x=>Math.round(x*255)).join(",")}}),views:n=>map[n]||[],log:x=>{if(!x.startsWith('Solo 0.3.2 • đủ '))logs.push(x)},onPrefs:f=>change=f,onSwitch:f=>sw=f,whenGone(){},every:(s,f)=>{run=f;return ()=>run=null}});
+vm.runInNewContext(JSON.parse(buf).script,{hook:(c,m,f)=>{hooks[c+"."+m]=f;if(c==="STUIStatusBar")layoutBar=f},after:(s,f)=>queue.push(f),pref:k=>prefs[k],cls:name=>mockClasses[name]||({animationWithKeyPath_:()=>new V(),alloc:()=>new V(),whiteColor(){return "white"},systemFontOfSize_weight_(){},colorWithRed_green_blue_alpha_(...args){return args.slice(0,3).map(x=>Math.round(x*255)).join(",")}}),views:n=>map[n]||[],log:x=>{if(!x.startsWith('Solo 0.3.5 • đủ '))logs.push(x)},onPrefs:f=>change=f,onSwitch:f=>sw=f,whenGone(){},every:(s,f)=>{run=f;return ()=>run=null}});
 assert.deepEqual(logs,[]);assert(d.t[4]>0&&page.t[4]<0&&b.hidden&&wifi.hidden&&cell.hidden);run();
 const ring=root.children.at(-1),check=()=>ring.children.slice(-4).map(v=>v.Alpha);
 assert.deepEqual(check(),[1,1,1/3,1/3]);signal=4;strength=1;run();
@@ -201,6 +201,24 @@ playing=true;run();assert(independent.children[0].Text.includes(track));
 playing=false;delete mockClasses.UIScrollView;
 prefs.carousel=false;map.SBDockView=[d];map.SBRootFolderView=[];change();
 assert.equal(independent.children.length,0);assert.deepEqual(logs,[]);
+// Both packages enabled, standalone arriving late, compact mode and removal.
+map.SBRootFolderView=[root];
+root.viewWithTag_=id=>root.children.find(v=>v.tag===id);
+const external=new V(root,288,120);external.tag=7310339;
+prefs.carousel=true;change();const original=topCard();
+root.addSubview_(external);run();
+assert.equal(original.p.p,null);assert.equal(external.p,root);assert.equal(page.t[5],48);
+const dockPosition=d.t.slice();
+prefs.gridY=48;change();assert.equal(page.t[5],48);
+prefs.carousel=false;prefs.gridY=0;change();assert.equal(page.t[5],48);
+external.h=82;grid.isDragging=()=>true;run();assert.equal(page.t[5],48);
+grid.isDragging=()=>false;run();assert.equal(page.t[5],10);
+external.h=120;run();assert.equal(page.t[5],48);assert.deepEqual(d.t,dockPosition);
+external.setHidden_(true);run();assert.equal(page.t[5],0);
+external.setHidden_(false);run();assert.equal(page.t[5],48);
+external.removeFromSuperview();run();assert.equal(page.t[5],0);
+prefs.carousel=true;change();assert(topCard());
+prefs.carousel=false;map.SBRootFolderView=[];change();
 const third=new V(grid,430,760,1075);pages.push(third);grid.isDragging=()=>true;run();assert.deepEqual(third.t,I);
 grid.isDragging=()=>false;grid.isDecelerating=()=>false;run();assert(third.t[4]<0);
 prefs.diameter=40;prefs.number=false;change();assert.equal(root.children.at(-1).t[0],1.25);assert(root.children.at(-1).children[49].hidden);

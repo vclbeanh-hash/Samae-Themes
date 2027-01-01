@@ -5,12 +5,12 @@
   {
    "id": "vn.solo.home.cards",
    "name": "Solo Việt • Duo",
-   "version": "0.3.2",
+   "version": "0.3.5",
    "author": "Solo Việt • Bản cộng đồng",
-   "description": "Thẻ Solo trên màn hình chính, kèm thẻ dự phòng nếu giao diện đầy đủ gặp lỗi.",
+   "description": "Tự ẩn thẻ tích hợp và hạ lưới khi có Thẻ riêng. Giữ Dock dọc và DuoBar.",
    "section": "Màn hình chính",
-   "file": "packages/vn.solo.home.cards-0.3.2.json",
-   "sha256": "ea8b29d7a2557ad24242d6af5bd3a87d7aff52b2880078ae14ec48135a72d3ac"
+   "file": "packages/vn.solo.home.cards-0.3.5.json",
+   "sha256": "bdcfba1f326a5584d7b89c2b2aa75ac318c726971f2800d70c918d027cf16d5f"
   }
  ]
 }

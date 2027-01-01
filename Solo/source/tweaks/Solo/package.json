@@ -1,10 +1,10 @@
 {
  "id": "vn.solo.home.cards",
  "name": "Solo Việt • Duo",
- "version": "0.3.2",
+ "version": "0.3.5",
  "author": "Solo Việt • Bản cộng đồng",
  "section": "Màn hình chính",
- "description": "Thẻ Solo trên màn hình chính, kèm thẻ dự phòng nếu giao diện đầy đủ gặp lỗi.",
+ "description": "Tự ẩn thẻ tích hợp và hạ lưới khi có Thẻ riêng. Giữ Dock dọc và DuoBar.",
  "prefs": [
   {
    "key": "carousel",
@@ -14,7 +14,7 @@
   },
   {
    "kind": "note",
-   "title": "Vuốt ngang giữa Nhạc, Đồng hồ, Thời tiết và Lịch. Khi dừng phát, thẻ đầu hiện lời chào. Bật Dock dọc để dành chỗ cho thẻ."
+   "title": "Khi có Thẻ riêng, Duo tự ẩn thẻ tích hợp và chừa chỗ phía trên lưới. Bật Dock dọc để dùng bố cục này."
   },
   {
    "key": "bar",

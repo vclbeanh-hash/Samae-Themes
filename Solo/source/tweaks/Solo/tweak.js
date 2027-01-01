@@ -57,21 +57,60 @@ function changeSide(side){
  for(const [entry,t] of edits){entry[0].setTransform_(t);entry[1]=t}
  scrollSide=side;
 }
-function dock(){
+// A launch transition can temporarily detach a page or animate one icon.
+// Never tear down sibling views in response to a transient transform.
+let writing=false;
+function atomic(fn){
+ if(writing)return;
+ writing=true;
+ let tx,started=false;
+ try{
+  try{tx=cls('CATransaction');tx.begin();started=true;tx.setDisableActions_(true)}catch(e){}
+  fn();
+ }finally{try{if(started)tx.commit()}finally{writing=false}}
+}
+function repair(entry){
+ const [v,t]=entry;
+ if(v.window()&&same(v.transform(),I))v.setTransform_(t);
+}
+function repairDock(item){
+ repair(item);
+ for(const entry of layout)if(entry[1][1]<0&&inside(entry[0],item[0]))repair(entry);
+}
+function dock(){atomic(syncLayout)}
+function syncLayout(){
  if(!enabled('dock'))return;
  if(layout.length){
-  try{if(scroll&&scroll.window()&&(scroll.isDragging()||scroll.isDecelerating()))return}catch(e){}
-  if(scroll&&scroll.window()&&layout.every(([v,t])=>v.window()&&same(v.transform(),t))&&layout[0][0].window().bounds()[2]<layout[0][0].window().bounds()[3]){
-   changeSide(selectedSide());
-   const [,,W,H]=scroll.window().bounds(), current=pages(scroll,W,H);
-   if(current.length){
-    const added=current.filter(v=>!layout.some(([a])=>v.isEqual_(a)));
-    if(!added.length)return;
-    if(added.every(v=>same(v.transform(),I))){
-     for(const v of added)move(layout,v,fit(v,W,scrollSpace,scrollSide));
-     return;
+  const item=dockItem(),win=scroll&&scroll.window();
+  if(item&&win&&item[0].window()&&win.isEqual_(item[0].window())){
+   const [,,W,H]=win.bounds();
+   if(W<H){
+    try{if(scroll.isDragging()||scroll.isDecelerating())return}catch(e){}
+    repairDock(item);
+    const current=pages(scroll,W,H);
+    if(!current.length)return;
+    for(let i=layout.length-1;i>=0;i--){
+     const [v,t]=layout[i];
+     if(t[0]>0&&!v.window()){
+      if(same(v.transform(),t))v.setTransform_(I);
+      layout.splice(i,1);
+     }
     }
+    for(const v of current){
+     const entry=layout.find(([a])=>v.isEqual_(a));
+     if(entry)repair(entry);
+     else if(same(v.transform(),I))move(layout,v,fit(v,W,scrollSpace,scrollSide));
+    }
+    if(scrollSide!==selectedSide()&&layout.every(([v,t])=>same(v.transform(),t))){
+     removeEdge();changeSide(selectedSide());
+    }
+    return;
    }
+  }else{
+   // Wait for reattachment unless a replacement hierarchy is already live.
+   if(!find('SBDockView').some(v=>v.window()&&!v.isHidden()&&
+    ['SBIconScrollView','SBHIconScrollView'].flatMap(find).some(g=>g.window()&&g.window().isEqual_(v.window())&&
+     (!scroll||!g.isEqual_(scroll)||!item||!v.isEqual_(item[0]))&&g.bounds()[3]>g.window().bounds()[3]*.55)))return;
   }
   reset(layout);
  }
@@ -427,6 +466,23 @@ function listen(name,method,handler){
   });return true;
  }catch(e){return false}
 }
+// Repair before the next frame, without polling every icon on every layout.
+// A pressed Dock icon can lose its counter-rotation independently of the Dock.
+listen('SBIconView','setHighlighted:',v=>{
+ if(writing||!layout.length)return;
+ const entry=layout.find(([a,t])=>t[1]<0&&v.isEqual_(a));
+ if(entry)atomic(()=>repair(entry));
+});
+listen('SBDockView','layoutSubviews',v=>{
+ if(writing||!layout.length)return;
+ const item=dockItem();
+ if(item&&v.isEqual_(item[0]))atomic(()=>repairDock(item));
+});
+listen('SBRootIconListView','layoutSubviews',v=>{
+ if(writing||!layout.length)return;
+ const entry=layout.find(([a,t])=>t[0]>0&&v.isEqual_(a));
+ if(entry)atomic(()=>repair(entry));
+});
 function pageBegin(v,grid){
  if(scroll&&grid&&grid.isEqual_(scroll))pageStart=grid.contentOffset()[0];
 }
@@ -455,22 +511,39 @@ listen('CSCoverSheetViewController','viewDidDisappear:',()=>{
  animate(scroll,'transform.translation.y',[16,8,2,-1,0],speed,'reveal');
  animate(scroll,'opacity',[-.28,-.09,0],speed*.8,'fade');
 });
+// Keep the 90 degree Dock rotation and its inverse on icons constant.
+// Only translate the parent. A named additive animation settles at zero.
+function slide(h,away,motion){
+ const item=dockItem();
+ if(!item||!item[0].isEqual_(h.d))return;
+ const old=item[1],next=old.slice();
+ next[4]=h.homeX+(away?h.side*(scrollSpace+12):0);
+ if(!same(h.d.transform(),old)&&!same(h.d.transform(),I))return;
+ let delta=old[4]-next[4];
+ const layer=h.d.layer();
+ try{
+  const live=layer.presentationLayer();
+  if(live&&layer.animationForKey_('vn.solo.slide'))
+   delta+=live.position()[0]-layer.position()[0];
+ }catch(e){}
+ try{layer.removeAnimationForKey_('vn.solo.slide')}catch(e){}
+ h.d.setTransform_(next);item[1]=next;h.away=away;
+ h.line.setAlpha_(away?.95:.45);
+ if(motion&&motionAllowed())try{
+  animate(h.d,'position.x',[delta,delta*.56,delta*.25,delta*.08,0],.19,'slide');
+ }catch(e){}
+}
 function removeEdge(){
  const h=edgeHandle;edgeHandle=null;
  if(!h)return;
- try{if(h.away&&h.d.isHidden())h.d.setHidden_(false)}catch(e){}
+ try{if(h.away)slide(h,false,false);
+  h.d.layer().removeAnimationForKey_('vn.solo.slide')}catch(e){}
  try{h.pad.removeFromSuperview()}catch(e){}
 }
 function flipDock(){
  const h=edgeHandle;
- if(!h||!h.pad.window()||!h.d.window()||centered||!enabled('edgeSwipe'))return;
- if(!h.away&&h.d.isHidden())return;
-
- h.away=!h.away;h.d.setHidden_(h.away);
- h.line.setAlpha_(h.away?.95:.45);
- if(!h.away&&motionAllowed())try{
-  animate(h.d,'opacity',[-1,0],.17,'dockFade');
- }catch(e){}
+ if(!h||!h.pad.window()||!h.d.window()||centered||!enabled('edgeSwipe')||h.d.isHidden())return;
+ atomic(()=>slide(h,!h.away,true));
 }
 // Use a dedicated, unattached control as the gesture's target. All other
 // refresh controls always retain their system action.
@@ -501,8 +574,8 @@ function updateEdge(){
   const gesture=cls('UISwipeGestureRecognizer').alloc().initWithTarget_action_(swipeTarget,'beginRefreshing');
   gesture.setDirection_(direction);pad.addGestureRecognizer_(gesture);
  }
- edgeHandle={d,pad,line,side:scrollSide,away:false,old:1};
- whenGone(pad,'setHidden:',1);whenGone(d,'setHidden:',0);
+ edgeHandle={d,pad,line,side:scrollSide,away:false,homeX:item[1][4]};
+ whenGone(pad,'setHidden:',1);
  host.addSubview_(pad);
 }
 function resetCorner(){
@@ -535,7 +608,7 @@ function updateCorner(){
 
 let ticks=0;
 function run(){
- try{dock()}catch(e){reset(layout);log('Dock: '+e)}
+ try{dock()}catch(e){log('Dock: '+e)}
  try{updateEdge()}catch(e){removeEdge();log('Vuốt Dock: '+e)}
  try{updateCorner()}catch(e){resetCorner();log('Nút tìm kiếm: '+e)}
  try{checkFolder()}catch(e){undoFolder();log('Thư mục: '+e)}
@@ -547,7 +620,7 @@ function start(on){
  if(!active||!enabled('centerFolder')||!enabled('dock'))undoFolder();
  pending=false;latest=null;if(timer){timer();timer=null}
  const next=['dock','glass','gridScale','gridY'].map(k=>String(pref(k))).join('/');
- if(!active||next!==dockPrefs){undoFolder();reset(layout);scroll=null}
+ if(!active||next!==dockPrefs)atomic(()=>{undoFolder();reset(layout);scroll=null});
  dockPrefs=next;
  if(!active||!enabled('bar')){rings.forEach(clearRing);rings=[]}
  else{
@@ -578,7 +651,7 @@ onPrefs(()=>{
  const token=generation;
  if(active&&enabled('dock')&&scrollSide!==selectedSide())after(.45,()=>{
   if(active&&token===generation&&enabled('dock')&&(!layout.length||scrollSide!==selectedSide())){
-   try{dock()}catch(e){reset(layout);log('Dock: '+e)}
+   try{dock()}catch(e){log('Dock: '+e)}
   }
  });
 });onSwitch(start);start(true);

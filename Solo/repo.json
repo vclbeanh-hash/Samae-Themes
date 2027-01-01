@@ -5,12 +5,12 @@
   {
    "id": "vn.solo.home.cards",
    "name": "Solo Việt • Duo",
-   "version": "0.3.0",
+   "version": "0.3.6",
    "author": "Solo Việt • Bản cộng đồng",
-   "description": "Vuốt ẩn và hiện Dock, tìm kiếm ở góc, nảy khi chuyển trang và hiệu ứng mở khóa. Bản thử iOS 27.",
+   "description": "Giữ lưới khi mở và thoát ứng dụng. Dock trượt ngang, giữ hướng icon. Bản thử từ 0.3.0.",
    "section": "Màn hình chính",
-   "file": "packages/vn.solo.home.cards-0.3.0.json",
-   "sha256": "0f3799d73aad4785f6cdacab09d6638569e5a294b757fd8fc264740bc95d6a47"
+   "file": "packages/vn.solo.home.cards-0.3.6.json",
+   "sha256": "5399afb08be0d862e69de593f3453fc3828483df3d05b36c589f1a9299f6485c"
   }
  ]
 }

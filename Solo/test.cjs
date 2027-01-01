@@ -136,15 +136,38 @@ const pad=root.children.find(v=>v.gestures);
 assert.deepEqual(pad.gestures.map(g=>g.direction),[4,8]);
 let otherAction=0;trigger(new V(),()=>otherAction++);assert.equal(otherAction,1);
 const swipe=()=>trigger(pad.gestures[0].target,()=>assert.fail('Unexpected system action'));
-for(let i=0;i<50;i++){swipe();assert(d.hidden);run();assert(d.hidden);swipe();assert(!d.hidden)}
-assert.equal(d.animations['vn.solo.dockFade'].time,.17);
+const home=d.t.slice(),upright=icons.map(v=>v.t.slice()),basePage=page.t.slice();
+const dockLayout=hooks['SBDockView.layoutSubviews'],pageLayout=hooks['SBRootIconListView.layoutSubviews'];
+for(let i=0;i<50;i++){
+ swipe();assert(d.t[4]>home[4]+85);assert(!d.hidden);
+ run();assert(d.t[4]>home[4]+85);assert.deepEqual(d.t.slice(0,4),home.slice(0,4));
+ assert.deepEqual(icons.map(v=>v.t),upright);swipe();assert.deepEqual(d.t,home);
+}
+assert.equal(d.animations['vn.solo.slide'].time,.19);
+assert.equal(d.animations['vn.solo.slide'].values.at(-1),0);
+const zoom=[.88,0,0,.88,2,4];
+for(let i=0;i<100;i++){
+ page.t=zoom;icons[0].t=zoom;run();
+ assert.deepEqual(d.t,home);assert.deepEqual(page.t,zoom);assert.deepEqual(icons[0].t,zoom);
+ pageLayout(page,()=>page.t=I);dockLayout(d,()=>icons[0].t=I);
+ assert.deepEqual(page.t,basePage);assert.deepEqual(icons.map(v=>v.t),upright);
+}
+const press=hooks['SBIconView.setHighlighted:'];
+for(const icon of icons){
+ press(icon,()=>icon.t=I,true);assert.deepEqual(icons.map(v=>v.t),upright);
+ press(icon,()=>icon.t=I,false);assert.deepEqual(icons.map(v=>v.t),upright);
+}
+const entries=pages.splice(0);run();assert.deepEqual(d.t,home);assert.deepEqual(page.t,basePage);
+pages.push(...entries);
+swipe();prefs.edgeSwipe=false;change();assert.deepEqual(d.t,home);
+prefs.edgeSwipe=true;change();
 const begin=hooks['SBFolderView.scrollViewWillBeginDragging:'],end=hooks['SBFolderView.scrollViewDidEndDecelerating:'];
 grid.offset=0;begin(root,()=>{},grid);grid.offset=430;end(root,()=>{},grid);
 assert.equal(grid.animations['vn.solo.page'].values[1],-6);
 const reveal=hooks['CSCoverSheetViewController.viewDidDisappear:'];
 reveal(root,()=>{},true);assert.equal(grid.animations['vn.solo.reveal'].time,.36);
 assert.equal(grid.animations['vn.solo.fade'].values.at(-1),0);
-swipe();prefs.edge='Trái';change();assert(!d.hidden);assert(pill.t[4]>0);
+swipe();prefs.edge='Trái';change();assert(!d.hidden&&d.t[4]===-home[4]);assert(pill.t[4]>0);
 prefs.cornerSearch=false;prefs.edgeSwipe=false;change();assert.deepEqual(pill.t,I);
 assert(!root.children.some(v=>v.gestures));prefs.edge='Phải';prefs.edgeSwipe=true;prefs.cornerSearch=true;change();
 

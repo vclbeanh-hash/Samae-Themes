@@ -5,12 +5,12 @@
   {
    "id": "vn.lem.dockduo",
    "name": "DockDuo Việt",
-   "version": "1.1.4",
+   "version": "1.1.5",
    "author": "YV5B0 · LEM",
    "description": "Dock dọc và vòng pin, sóng, Wi-Fi gắn trực tiếp trên thanh trạng thái. Bản thử iPhone.",
    "section": "Dock",
-   "file": "packages/vn.lem.dockduo-1.1.4.json",
-   "sha256": "d2906aa9e07bed1c782e7af7e4e326da1b6f8f1fb86b70d824ad1f182e5dc5b2"
+   "file": "packages/vn.lem.dockduo-1.1.5.json",
+   "sha256": "3796e3826e3af6a5d8907f67187189a55cc45f1e26a1c3fd2dbc63d6712a8d16"
   }
  ]
 }

@@ -1,16 +1,16 @@
 {
  "name": "DockDuo Việt",
- "description": "Dock dọc và vòng pin, sóng, Wi-Fi gắn trực tiếp trên thanh trạng thái. Bản thử iPhone.",
+ "description": "Dock dọc tự căn theo màn hình iPhone. DuoBar tự giới hạn kích thước theo thanh trạng thái. iPad và iPhone Duo giữ Dock hệ thống.",
  "packages": [
   {
    "id": "vn.lem.dockduo",
    "name": "DockDuo Việt",
-   "version": "1.1.5",
+   "version": "1.1.6",
    "author": "YV5B0 · LEM",
-   "description": "Dock dọc và vòng pin, sóng, Wi-Fi gắn trực tiếp trên thanh trạng thái. Bản thử iPhone.",
+   "description": "Dock dọc tự căn theo màn hình iPhone. DuoBar tự giới hạn kích thước theo thanh trạng thái. iPad và iPhone Duo giữ Dock hệ thống.",
    "section": "Dock",
-   "file": "packages/vn.lem.dockduo-1.1.5.json",
-   "sha256": "3796e3826e3af6a5d8907f67187189a55cc45f1e26a1c3fd2dbc63d6712a8d16"
+   "file": "packages/vn.lem.dockduo-1.1.6.json",
+   "sha256": "ca02ecbfebf94c1382043f346a84a730268b63eb68164d9b1ef2f6229b8a4901"
   }
  ]
 }

@@ -22,17 +22,17 @@ class V{
 }
 for(const method of ['CornerRadius','UserInteractionEnabled','BackgroundColor','TextAlignment','Font','TextColor','Text','Alpha'])V.prototype['set'+method+'_']=function(x){this[method]=x};
 let root=new V(),d=new V(root,410,110,215,855),grid=new V(root,430,785),icons=Array.from({length:4},()=>new V(d)),b=new V(root,26,14,380,30),wifi=new V(root,20,14,350,30),cell=new V(root,22,14,320,30);
-let saving=false,charging=0,level=.72,strength=3,signal=2,available=true;
+const pulses=new Set();let fakeTime=100000,air=false;let saving=false,charging=0,level=.72,strength=3,signal=2,available=true;
 root.toString=()=>'<STUIStatusBar: mock>';root.children=[wifi,cell,b];
 wifi.toString=()=>'<STUIStatusBarWifiSignalView: x>';cell.toString=()=>'<STUIStatusBarDualCellularSignalView: y>';
 const entry=n=>({isEnabled:()=>n>=0,displayValue:()=>n});
-root.currentData=()=>available?{mainBatteryEntry:()=>({state:()=>charging,saverModeActive:()=>saving}),wifiEntry:()=>entry(strength),cellularEntry:()=>entry(signal)}:null;
+root.currentData=()=>available?{airplaneModeEntry:()=>({isEnabled:()=>air}),mainBatteryEntry:()=>({state:()=>charging,saverModeActive:()=>saving}),wifiEntry:()=>entry(strength),cellularEntry:()=>entry(signal)}:null;
 root.currentAggregatedData=()=>null;
 const page=new V(grid,430,760),page2=new V(grid,430,760,645),pages=[page,page2];
 page2.anchor=[0,0];
 let editingState=null;let prefs={},sw,change,run,logs=[],map={SBRootIconListView:pages,SBIconListView:pages,SBIconScrollView:[grid],SBIconView:icons,SBDockView:[d],_UIBatteryView:[b],_UIStatusBarWifiSignalView:[wifi],_UIStatusBarCellularSignalView:[cell]};
 let layoutBar,queue=[],hooks={};
-vm.runInNewContext(JSON.parse(buf).script,{hook:(c,m,f)=>{hooks[c+"."+m]=f;if(c==="STUIStatusBar")layoutBar=f},after:(s,f)=>queue.push(f),pref:k=>prefs[k],cls:()=>({sharedInstance:()=>({isEditing:()=>editingState}),animationWithKeyPath_:key=>Object.assign(new V(),{key}),alloc:()=>new V(),whiteColor(){return "white"},systemFontOfSize_weight_(){},colorWithRed_green_blue_alpha_(...args){return args.slice(0,3).map(x=>Math.round(x*255)).join(",")}}),views:n=>map[n]||[],log:x=>logs.push(x),onPrefs:f=>change=f,onSwitch:f=>sw=f,whenGone(){},every:(s,f)=>{run=f;return ()=>run=null}});
+vm.runInNewContext(JSON.parse(buf).script,{Date:{now:()=>fakeTime},hook:(c,m,f)=>{hooks[c+"."+m]=f;if(c==="STUIStatusBar")layoutBar=f},after:(s,f)=>queue.push(f),pref:k=>prefs[k],cls:()=>({sharedInstance:()=>({isEditing:()=>editingState}),animationWithKeyPath_:key=>Object.assign(new V(),{key}),alloc:()=>new V(),whiteColor(){return "white"},systemFontOfSize_weight_(){},colorWithRed_green_blue_alpha_(...args){return args.slice(0,3).map(x=>Math.round(x*255)).join(",")}}),views:n=>map[n]||[],log:x=>logs.push(x),onPrefs:f=>change=f,onSwitch:f=>sw=f,whenGone(){},every:(s,f)=>{if(s===.25){pulses.add(f);return ()=>pulses.delete(f)}run=f;return ()=>run=null}});
 assert.deepEqual(logs,[]);assert(d.t[4]>0&&page.t[4]<0&&b.hidden&&wifi.hidden&&cell.hidden);run();
 const ring=root.children.at(-1),check=()=>ring.children.slice(-4).map(v=>v.Alpha);
 assert.deepEqual(check(),[1,1,1/3,1/3]);signal=4;strength=1;run();
@@ -59,6 +59,51 @@ level=.19;run();assert.equal(ring.children[0].BackgroundColor,"255,59,48");
 saving=true;run();assert.equal(ring.children[0].BackgroundColor,"255,204,0");
 charging=1;run();assert.equal(ring.children[0].BackgroundColor,"52,199,89");
 saving=false;charging=0;level=.65;run();assert.equal(ring.children[0].BackgroundColor,"white");
+// Palette, visibility, missing system data and timer lifecycle.
+const pkg=JSON.parse(buf),choices=pkg.prefs.find(x=>x.key==='mainTone').options;
+assert.equal(new Set(choices).size,28);
+assert.equal(pkg.script,fs.readFileSync('source/tweaks/Solo/tweak.js','utf8'));
+assert.equal(pulses.size,0);
+const dockMatrix=d.t.slice();
+for(const name of choices){
+ prefs.mainTone=name;change();
+ assert.deepEqual(d.t,dockMatrix);
+ assert(!String(ring.children[0].BackgroundColor).includes('NaN'));
+}
+Object.assign(prefs,{mainTone:'Đỏ',ringTone:'HSB',hue:120,sat:100,bright:100,
+ wifiTone:'Trắng',dotTone:'Xanh biển',numTone:'Hồng',boltTone:'Đen',shiftX:8,shiftY:-3});
+change();
+assert.equal(ring.children[0].BackgroundColor,'0,255,0');
+assert.equal(ring.children[48].TextColor,'0,0,0');
+assert.equal(ring.children[49].TextColor,'255,120,191');
+assert.equal(ring.children[50].BackgroundColor,'255,255,255');
+assert.equal(ring.children.at(-1).BackgroundColor,'0,138,255');
+assert.deepEqual(ring.center(),[388,27]);
+prefs.cellDots=false;air=true;strength=-1;change();
+assert(ring.children.slice(-4).every(v=>v.hidden));
+assert(!ring.children.at(-5).hidden);
+strength=2;run();assert(ring.children.at(-5).hidden);
+air=false;
+Object.assign(prefs,{rgb:true,effect:'Hai màu',fadeA:'Đỏ',fadeB:'Trắng',cycle:10});
+change();
+const tick=()=>{assert.equal(pulses.size,1);[...pulses][0]()};
+fakeTime=100000;tick();assert.equal(ring.children[0].BackgroundColor,'255,59,48');
+fakeTime+=5000;tick();assert.equal(ring.children[0].BackgroundColor,'255,255,255');
+saving=true;run();tick();assert.equal(ring.children[0].BackgroundColor,'255,204,0');
+charging=1;run();tick();assert.equal(ring.children[0].BackgroundColor,'52,199,89');
+saving=false;prefs.powerTint=false;change();tick();assert.equal(ring.children[0].BackgroundColor,'255,255,255');
+charging=0;prefs.effect='Cầu vồng';change();
+for(let i=0;i<1000;i++){
+ fakeTime+=250;tick();
+ if(i%10===0)change();
+ assert.equal(pulses.size,1);
+ assert.equal(root.children.at(-1),ring);
+}
+const stale=[...pulses][0];
+prefs.rgb=false;change();assert.equal(pulses.size,0);
+stale();assert.equal(ring.children[0].BackgroundColor,'0,255,0');
+prefs={};change();assert.deepEqual(ring.center(),[380,30]);
+
 const originalRing=root.children.at(-1);
 prefs.green=true;change();assert.equal(root.children.at(-1),originalRing);
 assert.equal(originalRing.children[0].BackgroundColor,'52,199,89');
@@ -227,6 +272,6 @@ grid.isDragging=()=>true;prefs.edge='Phải';change();assert(d.t[4]<0);
 grid.isDragging=()=>false;queue.shift()();assert(d.t[4]>0);
 prefs.edge='Trái';run();assert(d.t[4]<0&&page.t[4]>0);map.SBDockView=savedMap;
 folderTest(true,false);folderTest(true,true);wifi.hidden=true;run();assert.deepEqual(cell.t,I);
-layoutBar(root,()=>{});sw(false);queue.shift()();assert.deepEqual(pill.t,I);assert(!b.hidden);for(const v of [grid,...pages,d,...icons,cell,wifi])assert.deepEqual(v.t,I);assert(!b.hidden&&!run&&!cell.hidden&&!wifi.hidden);
+prefs.rgb=true;change();tick();layoutBar(root,()=>{});sw(false);assert.equal(pulses.size,0);queue.shift()();assert.deepEqual(pill.t,I);assert(!b.hidden);for(const v of [grid,...pages,d,...icons,cell,wifi])assert.deepEqual(v.t,I);assert(!b.hidden&&!run&&!cell.hidden&&!wifi.hidden);
 pages.length=0;sw(true);assert.deepEqual(d.t,I);assert.deepEqual(grid.t,I);sw(false);
 pages.push(page);icons.pop();sw(true);assert.deepEqual(d.t,I);assert.deepEqual(logs,[]);console.log('OK');

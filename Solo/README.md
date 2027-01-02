@@ -1,4 +1,18 @@
-# Solo Việt • Duo 0.3.10
+# Solo Việt • Duo 0.4.0
+
+Bản thử trên nền 0.3.10. Dùng riêng một tiện ích thay vòng pin tại một thời điểm. Nếu đang dùng Duo27 của ZYN, tắt Duo27 trước khi bật DuoBar của Solo để tránh hai tiện ích cùng thay đổi thanh trạng thái.
+
+## Màu DuoBar
+
+- Chọn màu chính trong 26 màu, chọn theo iOS hoặc chọn HSB rồi chỉnh sắc độ, độ bão hòa và độ sáng. Có thể đặt màu riêng cho vòng, số pin, Wi-Fi và máy bay, chấm sóng và tia sét.
+- RGB mặc định tắt. Khi bật, phần đã nạp của vòng pin đổi màu theo cầu vồng hoặc chuyển giữa hai màu. Mỗi chu kỳ kéo dài từ 3 đến 30 giây. Hiệu ứng cập nhật tối đa 4 lần mỗi giây và tạm dừng khi tiết kiệm pin.
+- Màu tự động ưu tiên trạng thái cắm điện, tiết kiệm pin, pin yếu và tùy chọn xanh trên 20%. Tắt màu tự động nếu muốn giữ màu riêng hoặc RGB trong lúc sạc.
+- Có thể dịch vòng ngang 20 điểm và dọc 10 điểm theo mỗi hướng. Đưa hai thanh về 0 nếu bị cắt. Ký hiệu máy bay phụ thuộc dữ liệu iOS cung cấp khi Wi-Fi tắt. iOS có thể vẫn hiện ký hiệu riêng.
+- Nếu gặp lỗi hiển thị, tắt RGB rồi tắt DuoBar. Có thể quay lại [nguồn 0.3.10](https://raw.githubusercontent.com/vclbeanh-hash/Samae-Themes/4469c63425550834b579d6a377fa72ffaa88687e/Solo/repo.json).
+
+Các tùy chọn màu lấy cảm hứng từ Duo27 của ZYN (NightVibes33). Phần xử lý được viết riêng cho Solo.
+
+## Bố cục và chuyển động
 
 **Ưu tiên hoạt ảnh iOS** bật mặc định, kể cả khi nâng cấp từ 0.3.9. Solo để iOS điều khiển thu phóng khi mở và đóng app, hoãn cập nhật định kỳ khi phát hiện chuyển cảnh và bỏ hiệu ứng nảy trang, trượt lưới khi mở khóa. Tắt tùy chọn này để dùng lại các hiệu ứng riêng. Dock dọc vẫn cần thu nhỏ lưới, nên điểm thu về của icon có thể khác bố cục gốc. Chưa đo tốc độ khung hình trên iPhone.
 
@@ -33,4 +47,4 @@ Trong JinSB, làm mới nguồn [Solo](https://raw.githubusercontent.com/vclbean
 - Dock dọc thu nhỏ từng trang, giữ nguyên vùng cuộn ngang và xoay Dock thường có bốn icon. Mặc định bên phải. Chỉ thử khi cầm iPhone dọc. Nếu không nhận ra lưới, Dock giữ nguyên.
 - Nếu giao diện bị lệch sau khi JinSB dừng, làm mới SpringBoard. Không lưu thay đổi vào bố cục icon.
 
-Đã thử bằng mô phỏng JavaScript. Chưa thử trên iPhone thật. Dựa trên thông số hình học và quy tắc màu trong [DuoBarView.m của 34306](https://github.com/34306/DuoBar/blob/main/DuoBarView.m), tham chiếu O.status của CATCHINGL. Bản JinSB ghép các điểm tròn UIKit để mô phỏng nét vẽ. Biểu tượng máy bay vẫn do iOS hiển thị riêng.
+Đã thử bằng mô phỏng JavaScript. Chưa thử trên iPhone thật. Dựa trên thông số hình học và quy tắc màu trong [DuoBarView.m của 34306](https://github.com/34306/DuoBar/blob/main/DuoBarView.m), tham chiếu O.status của CATCHINGL. Bản JinSB ghép các điểm tròn UIKit để mô phỏng nét vẽ. 

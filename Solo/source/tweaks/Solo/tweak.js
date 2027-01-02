@@ -143,6 +143,56 @@ function syncLayout(){
   break;
  }
 }
+// Solo 0.4 — static settings are resolved once per preferences update.
+const palette={"Trắng": [255, 255, 255], "Đen": [0, 0, 0], "Đỏ": [255, 59, 48], "Cam": [255, 149, 0], "Vàng": [255, 204, 0], "Chanh": [181, 237, 53], "Xanh lá": [52, 199, 89], "Bạc hà": [99, 230, 190], "Ngọc lam": [0, 185, 172], "Xanh lơ": [66, 215, 255], "Xanh biển": [0, 138, 255], "Lam đậm": [20, 81, 232], "Chàm": [88, 86, 214], "Tím": [175, 82, 222], "Tím nhạt": [210, 180, 255], "Hồng": [255, 120, 191], "Hồng đậm": [255, 45, 85], "San hô": [255, 113, 100], "Đào": [255, 179, 133], "Kem": [255, 241, 207], "Vàng kim": [255, 195, 77], "Đồng": [205, 128, 80], "Nâu": [153, 102, 68], "Bạc": [199, 199, 204], "Xám": [142, 142, 147], "Xám đậm": [72, 72, 74]};
+let style,stopPulse=null;
+function choose(k,choices,d){
+ const x=pref(k);
+ if(choices.includes(x))return x;
+ if(x!=null&&String(x).trim()!==''&&Number.isInteger(+x)&&choices[+x])return choices[+x];
+ return d;
+}
+function hsv(h,s,v){
+ h=((h%360)+360)%360/60;
+ return [5,3,1].map(n=>{
+  const x=(n+h)%6;
+  return Math.round(255*v*(1-s*Math.max(0,Math.min(x,4-x,1))));
+ });
+}
+function color(rgb){return cls('UIColor').colorWithRed_green_blue_alpha_(rgb[0]/255,rgb[1]/255,rgb[2]/255,1)}
+function getStyle(){
+ const names=Object.keys(palette),base=['HSB',...names];
+ const custom=hsv(option('hue',205,0,360),option('sat',80,0,100)/100,option('bright',100,0,100)/100);
+ const rgb=n=>n==='HSB'?custom:palette[n];
+ const main=choose('mainTone',['Theo iOS',...base],'Theo iOS');
+ const tone=k=>{
+  let n=choose(k,['Màu chính','Theo iOS',...base],'Màu chính');
+  if(n==='Màu chính')n=main;
+  return n==='Theo iOS'?null:rgb(n);
+ };
+ return {ring:tone('ringTone'),number:tone('numTone'),wifi:tone('wifiTone'),dots:tone('dotTone'),bolt:tone('boltTone'),
+  auto:enabled('powerTint'),dotsOn:enabled('cellDots'),plane:enabled('plane'),
+  x:option('shiftX',0,-20,20),y:option('shiftY',0,-10,10),
+  loop:[1,true,'1','true'].includes(pref('rgb')),speed:option('cycle',10,3,30),
+  effect:choose('effect',['Cầu vồng','Hai màu'],'Cầu vồng'),
+  a:rgb(choose('fadeA',base,'Xanh biển')),b:rgb(choose('fadeB',base,'Hồng'))};
+}
+function pulse(token){
+ if(!active||generation!==token||!style.loop||pending||Date.now()<quietUntil)return;
+ const phase=(Date.now()%(1000*style.speed))/(1000*style.speed);
+ const f=(1-Math.cos(2*Math.PI*phase))/2;
+ const rgb=style.effect==='Hai màu'?style.a.map((a,i)=>Math.round(a+(style.b[i]-a)*f)):hsv(360*phase,.88,1);
+ let ink;
+ for(const r of rings){
+  if(!r.pulsing)continue;
+  try{
+   if(!r.view.window()||!r.view.superview()||r.view.isHidden()||r.status.isHidden())continue;
+   if(!ink)ink=color(rgb);
+   for(const p of r.dots)if(p.filled&&!p.skip)p.dot.setBackgroundColor_(ink);
+  }catch(e){r.pulsing=false;r.theme=null}
+ }
+}
+
 function clearRing(r){
  try{r.view.removeFromSuperview()}catch(e){}
  try{r.b.setHidden_(false)}catch(e){}
@@ -170,7 +220,7 @@ function makeRing(b,pos){
  const label=cls('UILabel').alloc().initWithFrame_([6,11-151*unit,20,10]);
  label.setTextAlignment_(1);label.setFont_(cls('UIFont').systemFontOfSize_weight_(92*unit,.4));label.setTextColor_(white);
  const bolt=cls('UILabel').alloc().initWithFrame_([-10,8,11,16]);
- bolt.setTextAlignment_(1);bolt.setFont_(cls('UIFont').systemFontOfSize_weight_(10,.5));bolt.setText_('⚡');bolt.setHidden_(true);
+ bolt.setTextAlignment_(1);bolt.setFont_(cls('UIFont').systemFontOfSize_weight_(10,.5));bolt.setText_('⚡︎');bolt.setHidden_(true);
  view.addSubview_(bolt);r.bolt=bolt;
  view.addSubview_(label);r.label=label;
  view.setCenter_(pos.point);p.addSubview_(view);
@@ -207,7 +257,11 @@ function glyphs(r){
   }
  }
  for(const [dy,d] of [[46,39],[57,26],[64,15]])fan.push([point(16,16+dy*unit,d*unit),0]);
- r.fan=fan;r.cell=[[-94,131],[-35,161],[35,161],[94,131]].map(([x,y])=>point(16+x*unit,16+y*unit,36*unit));
+ r.fan=fan;
+ const plane=cls('UILabel').alloc().initWithFrame_([8,9,16,15]);
+ plane.setTextAlignment_(1);plane.setFont_(cls('UIFont').systemFontOfSize_weight_(11,.4));
+ plane.setText_('✈︎');plane.setHidden_(true);r.view.addSubview_(plane);r.plane=plane;
+ r.cell=[[-94,131],[-35,161],[35,161],[94,131]].map(([x,y])=>point(16+x*unit,16+y*unit,36*unit));
 }
 function restore(r){
  for(const v of r.stock||[])try{v.setHidden_(false)}catch(e){}
@@ -246,17 +300,25 @@ function drawSignals(r,charge,full){
  const show=enabled('number')||!state,shade=String(tint);
  const faint=/WhiteColorSpace 0 |RGBColorSpace 0 0 0 /.test(shade)?56/255:85/255;
  const green=[true,1,'1','true'].includes(pref('green'));
- const mode=plugged?'green':low?'yellow':level<=20?'red':green?'green':'normal';
+ const mode=!style.auto?'normal':plugged?'green':low?'yellow':level<=20?'red':green?'green':'normal';
  const gap=show?(level===100?39:34):0;
  const bolt=plugged&&enabled('bolt');
  if(r.boltOn!==bolt){r.bolt.setHidden_(!bolt);r.boltOn=bolt}
  if(r.level!==level)r.label.setText_(String(level));
  if(r.shade!==shade)r.label.setTextColor_(tint);
  if(r.show!==show)r.label.setHidden_(!show);
- const recolor=r.shade!==shade||r.mode!==mode;
+ const changed=r.shade!==shade||r.theme!==style;
+ const pulsing=style.loop&&!low&&mode==='normal';
+ const recolor=changed||r.mode!==mode||r.pulsing!==pulsing;
+ if(changed){
+  const ink=x=>x?color(x):tint;
+  r.label.setTextColor_(ink(style.number));r.bolt.setTextColor_(ink(style.bolt));
+  r.wifiInk=ink(style.wifi);r.dotInk=ink(style.dots);
+ }
+ r.pulsing=pulsing;r.theme=style;
  if(recolor||r.level!==level||r.gap!==gap){
   const rgb=(a,b,c)=>cls('UIColor').colorWithRed_green_blue_alpha_(a/255,b/255,c/255,1);
-  const paint=mode==='green'?rgb(52,199,89):mode==='yellow'?rgb(255,204,0):mode==='red'?rgb(255,59,48):tint;
+  const paint=mode==='green'?rgb(52,199,89):mode==='yellow'?rgb(255,204,0):mode==='red'?rgb(255,59,48):style.ring?color(style.ring):tint;
   for(const part of r.dots){
    const {dot,angle}=part,skip=Math.abs(angle-270)<gap;
    if(part.skip!==skip){dot.setHidden_(skip);part.skip=skip}
@@ -269,14 +331,23 @@ function drawSignals(r,charge,full){
  }
  if(!r.fan)glyphs(r);
  const wifi=state?state.wifi:-1,cell=state?state.cell:-1;
- if(r.wifi!==wifi||r.shade!==shade)for(const [v,min] of r.fan){
+ let airplane=false;
+ if(style.plane&&state&&wifi<0){
+  for(const key of ['airplaneModeEntry','airplaneEntry'])try{
+   const entry=state.data[key]();
+   if(entry){airplane=!!entry.isEnabled();break}
+  }catch(e){}
+ }
+ if(changed)r.plane.setTextColor_(r.wifiInk);
+ if(airplane!==r.airplane){r.plane.setHidden_(!airplane);r.airplane=airplane}
+ if(r.wifi!==wifi||changed)for(const [v,min] of r.fan){
   if(r.wifi===undefined||(r.wifi<0)!==(wifi<0))v.setHidden_(wifi<0);
-  if(r.shade!==shade)v.setBackgroundColor_(tint);
+  if(changed)v.setBackgroundColor_(r.wifiInk);
   if(r.shade!==shade||(r.wifi>=min)!==(wifi>=min))v.setAlpha_(wifi>=min?1:faint);
  }
- if(r.cellBars!==cell||r.shade!==shade||r.hasData!==!!state)r.cell.forEach((v,i)=>{
-  if(r.hasData!==!!state)v.setHidden_(!state);
-  if(r.shade!==shade)v.setBackgroundColor_(tint);
+ if(r.cellBars!==cell||changed||r.hasData!==!!state)r.cell.forEach((v,i)=>{
+  if(changed||r.hasData!==!!state)v.setHidden_(!state||!style.dotsOn);
+  if(changed)v.setBackgroundColor_(r.dotInk);
   if(r.shade!==shade||(r.cellBars>i)!==(cell>i))v.setAlpha_(cell>i?1:faint);
  });
  const refresh=full||r.hasData!==!!state||(r.wifi<0)!==(wifi<0)||(r.cellBars<0)!==(cell<0);
@@ -302,7 +373,7 @@ function anchor(b){
  }catch(e){}
  const point=parent.isEqual_(p)?b.center():p.convertPoint_toView_(b.center(),parent);
  if(!point||!point.every(Number.isFinite))return null;
- return {parent,point,status};
+ return {parent,point:[point[0]+style.x,point[1]+style.y],status};
 }
 function bar(extra,full=false){
  if(!enabled('bar'))return;
@@ -768,6 +839,8 @@ function run(){
 }
 let active=true,generation=0,dockPrefs;
 function start(on){
+ if(stopPulse){stopPulse();stopPulse=null}
+ style=getStyle();
  systemMotion=enabled('systemMotion');
  quietUntil=0;skipped=0;pageStart=null;
  if(systemMotion&&scroll){
@@ -786,6 +859,14 @@ function start(on){
  }
  ticks=0;
  if(active&&(enabled('bar')||enabled('dock'))){run();timer=every(3,periodic)}
+ if(active&&enabled('bar')&&style.loop){
+  const token=generation;
+  stopPulse=every(.25,()=>{
+   try{pulse(token)}catch(e){
+    if(token===generation){style.loop=false;log('Tạm dừng RGB: '+e)}
+   }
+  });
+ }
 }
 // Let UIKit finish laying out its active status bar before updating the ring.
 let pending=false,latest=null,lastStatus=null;

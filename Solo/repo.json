@@ -5,12 +5,12 @@
   {
    "id": "vn.solo.home.cards",
    "name": "Solo Việt • Duo",
-   "version": "0.3.10",
+   "version": "0.4.0",
    "author": "Solo Việt • Bản cộng đồng",
-   "description": "Ưu tiên hoạt ảnh iOS, hoãn căn lưới khi chuyển ứng dụng. Giữ Dock dọc và DuoBar.",
+   "description": "DuoBar tùy màu, RGB và chuyển hai màu. Giữ Dock dọc và ưu tiên hoạt ảnh iOS.",
    "section": "Màn hình chính",
-   "file": "packages/vn.solo.home.cards-0.3.10.json",
-   "sha256": "219f2f63d3f9c1b97673b6dbf280416a2dfa459d9363a34e788bd03f292df1b2"
+   "file": "packages/vn.solo.home.cards-0.4.0.json",
+   "sha256": "3ff7c148079cdcc4a80b3351e2af26aea37abf1004f0e9309bd2ea21bb7de803"
   }
  ]
 }

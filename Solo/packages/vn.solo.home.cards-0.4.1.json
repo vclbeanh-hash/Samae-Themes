@@ -1,0 +1,583 @@
+{
+ "id": "vn.solo.home.cards",
+ "name": "Solo Việt • Duo",
+ "version": "0.4.1",
+ "author": "Solo Việt • Bản cộng đồng",
+ "section": "Màn hình chính",
+ "description": "RGB đồng bộ cả khi sạc, 12 bảng màu và 5 công tắc riêng. Giữ Dock dọc và ưu tiên hoạt ảnh iOS.",
+ "prefs": [
+  {
+   "key": "bar",
+   "kind": "switch",
+   "title": "DuoBar • Vòng pin",
+   "default": true
+  },
+  {
+   "key": "diameter",
+   "title": "Kích thước DuoBar (điểm)",
+   "kind": "slider",
+   "min": 28,
+   "max": 40,
+   "step": 2,
+   "default": 34
+  },
+  {
+   "key": "number",
+   "title": "Hiện số phần trăm pin",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "bolt",
+   "title": "Tia sét khi đang sạc",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "green",
+   "kind": "switch",
+   "title": "Pin xanh trên 20% khi không sạc",
+   "default": false
+  },
+  {
+   "key": "shiftX",
+   "title": "Dịch ngang (điểm)",
+   "default": 0,
+   "kind": "slider",
+   "min": -20,
+   "max": 20,
+   "step": 1
+  },
+  {
+   "key": "shiftY",
+   "title": "Dịch dọc (điểm)",
+   "default": 0,
+   "kind": "slider",
+   "min": -10,
+   "max": 10,
+   "step": 1
+  },
+  {
+   "key": "cellDots",
+   "title": "Hiện chấm sóng",
+   "default": true,
+   "kind": "switch"
+  },
+  {
+   "key": "plane",
+   "title": "Hiện máy bay trong vòng khi tắt Wi-Fi",
+   "default": true,
+   "kind": "switch"
+  },
+  {
+   "key": "powerTint",
+   "title": "Tự đổi màu vòng theo trạng thái pin",
+   "default": true,
+   "kind": "switch"
+  },
+  {
+   "key": "rgb",
+   "title": "RGB đồng bộ DuoBar",
+   "default": false,
+   "kind": "switch"
+  },
+  {
+   "key": "effect",
+   "title": "Kiểu chuyển màu",
+   "default": "Cầu vồng",
+   "kind": "choice",
+   "options": [
+    "Cầu vồng",
+    "Hai màu"
+   ]
+  },
+  {
+   "key": "scheme",
+   "title": "Bảng màu RGB (trừ kiểu Hai màu)",
+   "kind": "choice",
+   "options": [
+    "Cầu vồng",
+    "Pastel",
+    "Cyberpunk",
+    "Cyberpunk 2077",
+    "Hoàng hôn",
+    "Đại dương",
+    "Lửa",
+    "Cực quang",
+    "Kẹo bông",
+    "Matrix",
+    "Vàng kim",
+    "Màu chính"
+   ],
+   "default": "Cầu vồng"
+  },
+  {
+   "key": "cycle",
+   "title": "Thời gian một vòng màu (giây)",
+   "default": 10,
+   "kind": "slider",
+   "min": 3,
+   "max": 30,
+   "step": 1
+  },
+  {
+   "key": "fadeA",
+   "title": "Màu đầu",
+   "default": "Xanh biển",
+   "kind": "choice",
+   "options": [
+    "HSB",
+    "Trắng",
+    "Đen",
+    "Đỏ",
+    "Cam",
+    "Vàng",
+    "Chanh",
+    "Xanh lá",
+    "Bạc hà",
+    "Ngọc lam",
+    "Xanh lơ",
+    "Xanh biển",
+    "Lam đậm",
+    "Chàm",
+    "Tím",
+    "Tím nhạt",
+    "Hồng",
+    "Hồng đậm",
+    "San hô",
+    "Đào",
+    "Kem",
+    "Vàng kim",
+    "Đồng",
+    "Nâu",
+    "Bạc",
+    "Xám",
+    "Xám đậm"
+   ]
+  },
+  {
+   "key": "fadeB",
+   "title": "Màu cuối",
+   "default": "Hồng",
+   "kind": "choice",
+   "options": [
+    "HSB",
+    "Trắng",
+    "Đen",
+    "Đỏ",
+    "Cam",
+    "Vàng",
+    "Chanh",
+    "Xanh lá",
+    "Bạc hà",
+    "Ngọc lam",
+    "Xanh lơ",
+    "Xanh biển",
+    "Lam đậm",
+    "Chàm",
+    "Tím",
+    "Tím nhạt",
+    "Hồng",
+    "Hồng đậm",
+    "San hô",
+    "Đào",
+    "Kem",
+    "Vàng kim",
+    "Đồng",
+    "Nâu",
+    "Bạc",
+    "Xám",
+    "Xám đậm"
+   ]
+  },
+  {
+   "key": "syncRing",
+   "title": "RGB • Vòng pin",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "syncNumber",
+   "title": "RGB • Số phần trăm",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "syncWifi",
+   "title": "RGB • Wi-Fi và máy bay",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "syncDots",
+   "title": "RGB • Chấm sóng",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "syncBolt",
+   "title": "RGB • Tia sét",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "mainTone",
+   "title": "Màu chính",
+   "default": "Theo iOS",
+   "kind": "choice",
+   "options": [
+    "Theo iOS",
+    "HSB",
+    "Trắng",
+    "Đen",
+    "Đỏ",
+    "Cam",
+    "Vàng",
+    "Chanh",
+    "Xanh lá",
+    "Bạc hà",
+    "Ngọc lam",
+    "Xanh lơ",
+    "Xanh biển",
+    "Lam đậm",
+    "Chàm",
+    "Tím",
+    "Tím nhạt",
+    "Hồng",
+    "Hồng đậm",
+    "San hô",
+    "Đào",
+    "Kem",
+    "Vàng kim",
+    "Đồng",
+    "Nâu",
+    "Bạc",
+    "Xám",
+    "Xám đậm"
+   ]
+  },
+  {
+   "key": "ringTone",
+   "title": "Vòng pin",
+   "default": "Màu chính",
+   "kind": "choice",
+   "options": [
+    "Màu chính",
+    "Theo iOS",
+    "HSB",
+    "Trắng",
+    "Đen",
+    "Đỏ",
+    "Cam",
+    "Vàng",
+    "Chanh",
+    "Xanh lá",
+    "Bạc hà",
+    "Ngọc lam",
+    "Xanh lơ",
+    "Xanh biển",
+    "Lam đậm",
+    "Chàm",
+    "Tím",
+    "Tím nhạt",
+    "Hồng",
+    "Hồng đậm",
+    "San hô",
+    "Đào",
+    "Kem",
+    "Vàng kim",
+    "Đồng",
+    "Nâu",
+    "Bạc",
+    "Xám",
+    "Xám đậm"
+   ]
+  },
+  {
+   "key": "numTone",
+   "title": "Số phần trăm",
+   "default": "Màu chính",
+   "kind": "choice",
+   "options": [
+    "Màu chính",
+    "Theo iOS",
+    "HSB",
+    "Trắng",
+    "Đen",
+    "Đỏ",
+    "Cam",
+    "Vàng",
+    "Chanh",
+    "Xanh lá",
+    "Bạc hà",
+    "Ngọc lam",
+    "Xanh lơ",
+    "Xanh biển",
+    "Lam đậm",
+    "Chàm",
+    "Tím",
+    "Tím nhạt",
+    "Hồng",
+    "Hồng đậm",
+    "San hô",
+    "Đào",
+    "Kem",
+    "Vàng kim",
+    "Đồng",
+    "Nâu",
+    "Bạc",
+    "Xám",
+    "Xám đậm"
+   ]
+  },
+  {
+   "key": "wifiTone",
+   "title": "Wi-Fi và máy bay",
+   "default": "Màu chính",
+   "kind": "choice",
+   "options": [
+    "Màu chính",
+    "Theo iOS",
+    "HSB",
+    "Trắng",
+    "Đen",
+    "Đỏ",
+    "Cam",
+    "Vàng",
+    "Chanh",
+    "Xanh lá",
+    "Bạc hà",
+    "Ngọc lam",
+    "Xanh lơ",
+    "Xanh biển",
+    "Lam đậm",
+    "Chàm",
+    "Tím",
+    "Tím nhạt",
+    "Hồng",
+    "Hồng đậm",
+    "San hô",
+    "Đào",
+    "Kem",
+    "Vàng kim",
+    "Đồng",
+    "Nâu",
+    "Bạc",
+    "Xám",
+    "Xám đậm"
+   ]
+  },
+  {
+   "key": "dotTone",
+   "title": "Chấm sóng",
+   "default": "Màu chính",
+   "kind": "choice",
+   "options": [
+    "Màu chính",
+    "Theo iOS",
+    "HSB",
+    "Trắng",
+    "Đen",
+    "Đỏ",
+    "Cam",
+    "Vàng",
+    "Chanh",
+    "Xanh lá",
+    "Bạc hà",
+    "Ngọc lam",
+    "Xanh lơ",
+    "Xanh biển",
+    "Lam đậm",
+    "Chàm",
+    "Tím",
+    "Tím nhạt",
+    "Hồng",
+    "Hồng đậm",
+    "San hô",
+    "Đào",
+    "Kem",
+    "Vàng kim",
+    "Đồng",
+    "Nâu",
+    "Bạc",
+    "Xám",
+    "Xám đậm"
+   ]
+  },
+  {
+   "key": "boltTone",
+   "title": "Tia sét",
+   "default": "Màu chính",
+   "kind": "choice",
+   "options": [
+    "Màu chính",
+    "Theo iOS",
+    "HSB",
+    "Trắng",
+    "Đen",
+    "Đỏ",
+    "Cam",
+    "Vàng",
+    "Chanh",
+    "Xanh lá",
+    "Bạc hà",
+    "Ngọc lam",
+    "Xanh lơ",
+    "Xanh biển",
+    "Lam đậm",
+    "Chàm",
+    "Tím",
+    "Tím nhạt",
+    "Hồng",
+    "Hồng đậm",
+    "San hô",
+    "Đào",
+    "Kem",
+    "Vàng kim",
+    "Đồng",
+    "Nâu",
+    "Bạc",
+    "Xám",
+    "Xám đậm"
+   ]
+  },
+  {
+   "key": "hue",
+   "title": "Sắc độ (°)",
+   "default": 205,
+   "kind": "slider",
+   "min": 0,
+   "max": 360,
+   "step": 1
+  },
+  {
+   "key": "sat",
+   "title": "Độ bão hòa (%)",
+   "default": 80,
+   "kind": "slider",
+   "min": 0,
+   "max": 100,
+   "step": 1
+  },
+  {
+   "key": "bright",
+   "title": "Độ sáng (%)",
+   "default": 100,
+   "kind": "slider",
+   "min": 0,
+   "max": 100,
+   "step": 1
+  },
+  {
+   "kind": "note",
+   "title": "RGB đồng bộ ưu tiên hơn màu tự động kể cả khi sạc. Tiết kiệm pin tạm dừng RGB. Tắt RGB từng phần để dùng màu tĩnh."
+  },
+  {
+   "key": "dock",
+   "kind": "switch",
+   "title": "Dock dọc",
+   "default": true
+  },
+  {
+   "key": "centerFolder",
+   "title": "Căn giữa thư mục khi mở",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "edge",
+   "kind": "choice",
+   "title": "Vị trí Dock",
+   "options": [
+    "Phải",
+    "Trái"
+   ],
+   "default": "Phải"
+  },
+  {
+   "key": "glass",
+   "title": "Nền kính mờ cho Dock",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "gridScale",
+   "title": "Tỷ lệ lưới ứng dụng (%)",
+   "kind": "slider",
+   "min": 90,
+   "max": 104,
+   "step": 2,
+   "default": 100
+  },
+  {
+   "key": "gridY",
+   "title": "Dịch lưới theo chiều dọc",
+   "kind": "slider",
+   "min": -60,
+   "max": 60,
+   "step": 2,
+   "default": 0
+  },
+  {
+   "key": "edgeSwipe",
+   "title": "Vuốt vạch cạnh màn hình để ẩn hoặc hiện Dock",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "cornerSearch",
+   "title": "Tìm kiếm ở góc đối diện Dock",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "systemMotion",
+   "kind": "switch",
+   "title": "Ưu tiên hoạt ảnh iOS",
+   "default": true
+  },
+  {
+   "key": "motion",
+   "title": "Hiệu ứng chuyển động",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "bounceSize",
+   "title": "Độ nảy khi chuyển trang (0 để tắt)",
+   "kind": "slider",
+   "min": 0,
+   "max": 14,
+   "default": 6,
+   "step": 2
+  },
+  {
+   "key": "reveal",
+   "title": "Hiệu ứng khi mở khóa",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "revealTime",
+   "title": "Thời gian mở khóa (1/100 giây)",
+   "kind": "slider",
+   "min": 20,
+   "max": 60,
+   "default": 36,
+   "step": 2
+  },
+  {
+   "kind": "note",
+   "title": "Vuốt dọc vạch nhỏ phía dưới Dock. Bật Tìm kiếm trên màn hình chính trong Cài đặt iOS để dùng nút ở góc."
+  },
+  {
+   "kind": "note",
+   "title": "Dành cho Dock thường có 4 ứng dụng. Giữ Dock dọc và kích thước lưới khi chỉnh sửa. Tắt tiện ích để trở về bố cục cũ."
+  },
+  {
+   "kind": "note",
+   "title": "Ưu tiên hoạt ảnh iOS tự tắt độ nảy và hiệu ứng mở khóa của Solo. Dock dọc và DuoBar vẫn hoạt động."
+  }
+ ],
+ "script": "// Solo Viet Duo – transient UIKit layout only\n(function(){\n'use strict';\nconst I=[1,0,0,1,0,0], enabled=k=>![false,0,'0','false'].includes(pref(k));\nconst find=n=>cls(n)?views(n):[];\nconst same=(a,b)=>a&&a.length===b.length&&b.every((x,i)=>Math.abs(x-a[i])<.001);\nlet layout=[], rings=[], timer, glass;\nfunction option(k,d,min,max){\n const v=pref(k);return v==null||!Number.isFinite(Number(v))?d:Math.min(max,Math.max(min,Number(v)));\n}\nfunction reset(list){\n releaseLocks();removeEdge();resetCorner();pageStart=null;\n if(glass){try{glass.removeFromSuperview()}catch(e){}glass=null}\n for(const [v,t] of list.reverse())try{if(same(v.transform(),t))v.setTransform_(I)}catch(e){}\n list.length=0;\n}\nfunction move(list,v,t){list.push([v,t]);v.setTransform_(t)}\nfunction inside(v,p){for(let a=v.superview(),i=0;a&&i<16;a=a.superview(),i++)if(a.isEqual_(p))return true;return false}\n// Keep native scroll bounds and paging stride intact. Resize only individual home pages.\nfunction pages(grid,W,H){\n const candidates=['SBRootIconListView','SBIconListView','SBHIconListView'].flatMap(find);\n return candidates.filter((v,i)=>{\n  if(candidates.slice(0,i).some(a=>a.isEqual_(v))||!inside(v,grid))return false;\n  const [,,w,h]=v.bounds();\n  return w>=W*.88&&w<=W*1.08&&h>H*.52&&h<=H*1.05;\n }).filter((v,i,all)=>!all.some(a=>!a.isEqual_(v)&&inside(v,a)));\n}\nfunction fit(v,W,space,side){\n const [,,w,h]=v.bounds(),[ax,ay]=v.layer().anchorPoint();\n const base=Math.min((W-space-8)/W,(W-space-8)/w);\n const s=Math.min(base+10/W,base*option('gridScale',100,90,104)/100);\n const limit=Math.max(0,(1-s)*h/2-12);\n const dy=option('gridY',0,-limit,limit);\n return [s,0,0,s,-side*space/2+(1-s)*w*(.5-ax),dy+(1-s)*h*(.5-ay)];\n}\nlet scroll=null,scrollSpace=0,scrollSide=1;\nfunction selectedSide(){\n const value=String(pref('edge')||'').trim().normalize('NFC').toLowerCase();\n return value==='trái'||value==='trai'||value==='left'||value==='1'?-1:1;\n}\nfunction changeSide(side){\n if(scrollSide===side)return;\n const dockEntry=layout.find(([,t])=>t[1]>0&&t[2]<0);\n if(!dockEntry)return;\n const d=dockEntry[0],W=d.superview().bounds()[2];\n const tx=(side>0?W-scrollSpace/2:scrollSpace/2)-d.center()[0];\n const edits=[];\n for(const entry of layout){\n  const [v,t]=entry;\n  if(entry===dockEntry){\n   const next=t.slice();next[4]=tx;edits.push([entry,next]);\n  }else if(t[0]>0&&t[3]>0){\n   edits.push([entry,fit(v,W,scrollSpace,side)]);\n  }\n }\n undoFolder();\n for(const [entry,t] of edits){entry[0].setTransform_(t);entry[1]=t}\n scrollSide=side;\n}\n// A launch transition can temporarily detach a page or animate one icon.\n// Never tear down sibling views in response to a transient transform.\nlet writing=false;\nfunction atomic(fn){\n if(writing)return;\n writing=true;\n let tx,started=false;\n try{\n  try{tx=cls('CATransaction');tx.begin();started=true;tx.setDisableActions_(true)}catch(e){}\n  fn();\n }finally{try{if(started)tx.commit()}finally{writing=false}}\n}\nfunction repair(entry){\n const [v,t]=entry;\n if(v.window()&&same(v.transform(),I))v.setTransform_(t);\n}\nfunction repairDock(item){\n repair(item);\n for(const entry of layout)if(entry[1][1]<0&&inside(entry[0],item[0]))repair(entry);\n}\nfunction dock(){if(enabled('dock'))atomic(syncLayout)}\nfunction syncLayout(){\n if(!enabled('dock'))return;\n if(layout.length){\n  const item=dockItem(),win=scroll&&scroll.window();\n  if(item&&win&&item[0].window()&&win.isEqual_(item[0].window())){\n   const [,,W,H]=win.bounds();\n   if(W<H){\n    try{if(scroll.isDragging()||scroll.isDecelerating())return}catch(e){}\n    if(editing||settling)refreshIcons(item);\n    repairDock(item);if(editing)pinIcons();\n    const current=pages(scroll,W,H);\n    if(!current.length)return;\n    for(let i=layout.length-1;i>=0;i--){\n     const [v,t]=layout[i];\n     if(t[0]>0&&!v.window()){\n      if(same(v.transform(),t))v.setTransform_(I);\n      layout.splice(i,1);\n     }\n    }\n    for(const v of current){\n     const entry=layout.find(([a])=>v.isEqual_(a));\n     if(entry)repair(entry);\n     else if(same(v.transform(),I))move(layout,v,fit(v,W,scrollSpace,scrollSide));\n    }\n    if(scrollSide!==selectedSide()&&layout.every(([v,t])=>same(v.transform(),t))){\n     removeEdge();changeSide(selectedSide());\n    }\n    return;\n   }\n  }else{\n   // Wait for reattachment unless a replacement hierarchy is already live.\n   if(!find('SBDockView').some(v=>v.window()&&!v.isHidden()&&\n    ['SBIconScrollView','SBHIconScrollView'].flatMap(find).some(g=>g.window()&&g.window().isEqual_(v.window())&&\n     (!scroll||!g.isEqual_(scroll)||!item||!v.isEqual_(item[0]))&&g.bounds()[3]>g.window().bounds()[3]*.55)))return;\n  }\n  reset(layout);\n }\n for(const d of find('SBDockView')){\n  if(!d.window()||d.isHidden()||!same(d.transform(),I))continue;\n  const p=d.superview(),[,,W,H]=p.bounds(),[,,w,h]=d.bounds(),[x,y]=d.center();\n  if(W<320||W>500||H<W*1.4||w<W*.7||h<65||h>155)continue;\n  const icons=find('SBIconView').filter(v=>inside(v,d)&&!v.isHidden());\n  const grid=['SBIconScrollView','SBHIconScrollView'].flatMap(find).find(v=>v.window()&&v.window().isEqual_(d.window())&&!inside(v,d)&&Math.abs(v.bounds()[2]-W)<5&&v.bounds()[3]>H*.55);\n  if(!grid||icons.length!==4||![grid,...icons].every(v=>same(v.transform(),I)))continue;\n  const lists=pages(grid,W,H);\n  if(!lists.length||!lists.every(v=>same(v.transform(),I)))continue;\n  const side=selectedSide(),k=Math.min(.82,83/h),space=h*k+8;\n  const target=side>0?W-space/2:space/2;\n  if([true,1,'1','true'].includes(pref('glass'))){\n   try{\n    const effect=cls('UIBlurEffect').effectWithStyle_(2);\n    glass=cls('UIVisualEffectView').alloc().initWithEffect_(effect);\n    glass.setFrame_([3,3,w-6,h-6]);glass.layer().setCornerRadius_(Math.min(37,(h-6)/2));\n    glass.setClipsToBounds_(true);glass.setUserInteractionEnabled_(false);\n    d.insertSubview_atIndex_(glass,0);whenGone(glass,'setHidden:',1);\n   }catch(e){log('Nền kính: '+e)}\n  }\n  sample=icons[0];scroll=grid;scrollSpace=space;scrollSide=side;\n  for(const v of lists)move(layout,v,fit(v,W,space,side));\n  for(const v of icons)move(layout,v,[0,-1,1,0,0,0]);\n  move(layout,d,[0,k,-k,0,target-x,H/2-y]);\n  if(editing)pinIcons();\n  break;\n }\n}\n// Solo 0.4 — static settings are resolved once per preferences update.\nconst palette={\"Trắng\": [255, 255, 255], \"Đen\": [0, 0, 0], \"Đỏ\": [255, 59, 48], \"Cam\": [255, 149, 0], \"Vàng\": [255, 204, 0], \"Chanh\": [181, 237, 53], \"Xanh lá\": [52, 199, 89], \"Bạc hà\": [99, 230, 190], \"Ngọc lam\": [0, 185, 172], \"Xanh lơ\": [66, 215, 255], \"Xanh biển\": [0, 138, 255], \"Lam đậm\": [20, 81, 232], \"Chàm\": [88, 86, 214], \"Tím\": [175, 82, 222], \"Tím nhạt\": [210, 180, 255], \"Hồng\": [255, 120, 191], \"Hồng đậm\": [255, 45, 85], \"San hô\": [255, 113, 100], \"Đào\": [255, 179, 133], \"Kem\": [255, 241, 207], \"Vàng kim\": [255, 195, 77], \"Đồng\": [205, 128, 80], \"Nâu\": [153, 102, 68], \"Bạc\": [199, 199, 204], \"Xám\": [142, 142, 147], \"Xám đậm\": [72, 72, 74]};\nlet style,stopPulse=null;\nfunction choose(k,choices,d){\n const x=pref(k);\n if(choices.includes(x))return x;\n if(x!=null&&String(x).trim()!==''&&Number.isInteger(+x)&&choices[+x])return choices[+x];\n return d;\n}\nfunction hsv(h,s,v){\n h=((h%360)+360)%360/60;\n return [5,3,1].map(n=>{\n  const x=(n+h)%6;\n  return Math.round(255*v*(1-s*Math.max(0,Math.min(x,4-x,1))));\n });\n}\nfunction color(rgb){return cls('UIColor').colorWithRed_green_blue_alpha_(rgb[0]/255,rgb[1]/255,rgb[2]/255,1)}\nconst schemes={\"Cầu vồng\": [], \"Pastel\": [], \"Cyberpunk\": [[0, 234, 255], [239, 0, 255], [85, 51, 255]], \"Cyberpunk 2077\": [[250, 255, 5], [0, 239, 255], [255, 34, 78]], \"Hoàng hôn\": [[255, 177, 78], [255, 82, 125], [152, 86, 232]], \"Đại dương\": [[0, 255, 213], [30, 159, 255], [77, 94, 255]], \"Lửa\": [[255, 39, 0], [255, 136, 0], [255, 241, 134]], \"Cực quang\": [[25, 255, 156], [33, 188, 255], [185, 92, 255]], \"Kẹo bông\": [[255, 153, 220], [182, 165, 255], [143, 243, 255]], \"Matrix\": [[0, 255, 84], [10, 145, 54], [170, 255, 153]], \"Vàng kim\": [[255, 175, 27], [255, 241, 184], [223, 144, 48]], \"Màu chính\": []};\nfunction getStyle(){\n const names=Object.keys(palette),base=['HSB',...names];\n const custom=hsv(option('hue',205,0,360),option('sat',80,0,100)/100,option('bright',100,0,100)/100);\n const rgb=n=>n==='HSB'?custom:palette[n];\n const main=choose('mainTone',['Theo iOS',...base],'Theo iOS');\n const tone=k=>{\n  let n=choose(k,['Màu chính','Theo iOS',...base],'Màu chính');\n  if(n==='Màu chính')n=main;\n  return n==='Theo iOS'?null:rgb(n);\n };\n return {scheme:choose('scheme',Object.keys(schemes),'Cầu vồng'),\n  main:main==='Theo iOS'?null:rgb(main),\n  sync:{ring:enabled('syncRing'),number:enabled('syncNumber'),wifi:enabled('syncWifi'),dots:enabled('syncDots'),bolt:enabled('syncBolt')},\n  ring:tone('ringTone'),number:tone('numTone'),wifi:tone('wifiTone'),dots:tone('dotTone'),bolt:tone('boltTone'),\n  auto:enabled('powerTint'),dotsOn:enabled('cellDots'),plane:enabled('plane'),\n  x:option('shiftX',0,-20,20),y:option('shiftY',0,-10,10),\n  loop:[1,true,'1','true'].includes(pref('rgb')),speed:option('cycle',10,3,30),\n  effect:choose('effect',['Cầu vồng','Hai màu'],'Cầu vồng'),\n  a:rgb(choose('fadeA',base,'Xanh biển')),b:rgb(choose('fadeB',base,'Hồng'))};\n}\n// One clock, one UIColor for every active element and status bar.\nfunction frameRGB(ms){\n const phase=(ms%(1000*style.speed))/(1000*style.speed);\n const f=(1-Math.cos(2*Math.PI*phase))/2;\n const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));\n if(style.effect==='Hai màu')return mix(style.a,style.b,f);\n if(style.scheme==='Màu chính')return mix(style.main||[80,170,255],[255,255,255],.55*f);\n const colors=schemes[style.scheme];\n if(!colors.length)return hsv(360*phase,style.scheme==='Pastel' ? .38 : .88,1);\n const x=phase*colors.length,i=Math.floor(x);\n return mix(colors[i],colors[(i+1)%colors.length],x-i);\n}\nfunction paintFrame(r,ink){\n const sync=style.sync;\n if(sync.ring)for(const p of r.dots)if(p.filled&&!p.skip)p.dot.setBackgroundColor_(ink);\n if(sync.number&&r.show)r.label.setTextColor_(ink);\n if(sync.bolt&&r.boltOn)r.bolt.setTextColor_(ink);\n if(sync.wifi){\n  if(r.airplane)r.plane.setTextColor_(ink);\n  else if(r.wifi>=0)for(const [v] of r.fan)v.setBackgroundColor_(ink);\n }\n if(sync.dots&&style.dotsOn&&r.hasData)for(const v of r.cell)v.setBackgroundColor_(ink);\n}\nfunction pulse(token){\n if(!active||generation!==token||!style.loop||Date.now()<quietUntil)return;\n let ink;\n for(const r of rings){\n  if(!r.pulsing)continue;\n  try{\n   if(!r.view.window()||!r.view.superview()||r.view.isHidden()||r.status.isHidden())continue;\n   if(!ink)ink=color(frameRGB(Date.now()));\n   paintFrame(r,ink);\n  }catch(e){r.pulsing=false;r.theme=null}\n }\n}\nfunction clearRing(r){\n try{r.view.removeFromSuperview()}catch(e){}\n try{r.b.setHidden_(false)}catch(e){}\n restore(r);\n}\n// Design measurements from 34306/DuoBar (DuoBarView.m), after O.status.\n// JinSB uses individual UIKit views. The 32 pt canvas is scaled by the user.\nconst unit=32/436;\nfunction makeRing(b,pos){\n const p=pos.parent,[,,w,h]=b.bounds();\n if(!p||w<19||w>42||h>25||b.isHidden())return;\n const view=cls('UIView').alloc().initWithFrame_([0,0,32,32]);\n view.setUserInteractionEnabled_(false);\n const r={view,b,host:p,status:pos.status,stock:[],dots:[]};\n rings.push(r);\n const white=cls('UIColor').whiteColor();\n const scale=option('diameter',34,28,40)/32;\n view.setTransform_([scale,0,0,scale,0,0]);\n for(let i=0;i<48;i++){\n  const angle=151.5+237*i/47, t=angle*Math.PI/180;\n  const radius=163*unit, half=13*unit;\n  const dot=cls('UIView').alloc().initWithFrame_([16+radius*Math.cos(t)-half,16+radius*Math.sin(t)-half,2*half,2*half]);\n  dot.layer().setCornerRadius_(half);view.addSubview_(dot);r.dots.push({dot,angle});\n }\n const label=cls('UILabel').alloc().initWithFrame_([6,11-151*unit,20,10]);\n label.setTextAlignment_(1);label.setFont_(cls('UIFont').systemFontOfSize_weight_(92*unit,.4));label.setTextColor_(white);\n const bolt=cls('UILabel').alloc().initWithFrame_([-10,8,11,16]);\n bolt.setTextAlignment_(1);bolt.setFont_(cls('UIFont').systemFontOfSize_weight_(10,.5));bolt.setText_('⚡︎');bolt.setHidden_(true);\n view.addSubview_(bolt);r.bolt=bolt;\n view.addSubview_(label);r.label=label;\n view.setCenter_(pos.point);p.addSubview_(view);\n whenGone(view,'setHidden:',1);whenGone(b,'setHidden:',0);\n b.setHidden_(true);\n return r;\n}\n// Read only the displayed signal levels of this status bar.\nfunction statusData(b){\n for(let a=b.superview(),i=0;a&&i<16;a=a.superview(),i++){\n  if(!/StatusBar[ :;>]/.test(String(a)))continue;\n  try{\n   const data=a.currentData()||a.currentAggregatedData();\n   if(!data)continue;\n   const read=e=>!e||!e.isEnabled()?-1:e.displayValue();\n   const wifi=read(data.wifiEntry()),cell=read(data.cellularEntry());\n   if(Number.isFinite(wifi)&&Number.isFinite(cell))return {host:a,wifi,cell,data};\n  }catch(e){}\n }\n return null;\n}\nfunction glyphs(r){\n function point(x,y,d){\n  const v=cls('UIView').alloc().initWithFrame_([x-d/2,y-d/2,d,d]);\n  v.layer().setCornerRadius_(d/2);v.setUserInteractionEnabled_(false);\n  r.view.addSubview_(v);return v;\n }\n const fan=[];\n // Sample the two cubic Wi-Fi strokes, then taper the centre mark.\n for(const [x0,x1,x2,x3,y,h,n,min] of [[171,205,269,304,194,34,12,2],[199,220,256,277,224,21,7,1]]){\n  for(let i=0;i<=n;i++){\n   const t=i/n,u=1-t,x=u*u*u*x0+3*u*t*(u*x1+t*x2)+t*t*t*x3;\n   fan.push([point(16+(x-237)*unit,16+(y-3*u*t*h-211)*unit,21*unit),min]);\n  }\n }\n for(const [dy,d] of [[46,39],[57,26],[64,15]])fan.push([point(16,16+dy*unit,d*unit),0]);\n r.fan=fan;\n const plane=cls('UILabel').alloc().initWithFrame_([8,9,16,15]);\n plane.setTextAlignment_(1);plane.setFont_(cls('UIFont').systemFontOfSize_weight_(11,.4));\n plane.setText_('✈︎');plane.setHidden_(true);r.view.addSubview_(plane);r.plane=plane;\n r.cell=[[-94,131],[-35,161],[35,161],[94,131]].map(([x,y])=>point(16+x*unit,16+y*unit,36*unit));\n}\nfunction restore(r){\n for(const v of r.stock||[])try{v.setHidden_(false)}catch(e){}\n r.stock=[];\n}\nfunction hideStock(r,state){\n const keep=[];\n function walk(parent,depth){\n  if(depth>12)return;\n  for(const v of parent.subviews()){\n   if(v.isEqual_(r.view)||v.isEqual_(r.b))continue;\n   const name=String(v).split(/[ :;]/)[0];\n   const wifi=/StatusBar.*Wifi.*View/i.test(name);\n   const cellular=/StatusBar.*(Cellular|Mobile).*Signal.*View/i.test(name);\n   if((wifi&&state.wifi>=0)||(cellular&&state.cell>=0)){\n    const owned=r.stock.some(a=>a.isEqual_(v));\n    if(!owned&&(v.isHidden()||v.alpha()<.1))continue;\n    const [,,w,h]=v.bounds();\n    if(w<6||w>45||h>30)continue;\n    if(!owned){whenGone(v,'setHidden:',0);r.stock.push(v)}\n    if(!v.isHidden())v.setHidden_(true);\n    keep.push(v);\n   }else if(!v.isHidden())walk(v,depth+1);\n  }\n }\n walk(state.host,0);\n for(const v of r.stock)if(!keep.some(a=>a.isEqual_(v)))v.setHidden_(false);\n r.stock=keep;\n}\nfunction drawSignals(r,charge,full){\n const state=statusData(r.b),level=Math.round(charge*100);\n let plugged=false,low=false,tint=cls('UIColor').whiteColor();\n try{const power=state.data.mainBatteryEntry(),n=power.state();plugged=n===1||n===2;low=!!power.saverModeActive()}catch(e){}\n try{low=low||!!cls('NSProcessInfo').processInfo().isLowPowerModeEnabled()}catch(e){}\n try{tint=state.host.foregroundColor()||tint}catch(e){}\n const show=enabled('number')||!state,shade=String(tint);\n const faint=/WhiteColorSpace 0 |RGBColorSpace 0 0 0 /.test(shade)?56/255:85/255;\n const green=[true,1,'1','true'].includes(pref('green'));\n const mode=!style.auto?'normal':plugged?'green':low?'yellow':level<=20?'red':green?'green':'normal';\n const gap=show?(level===100?39:34):0;\n const bolt=plugged&&enabled('bolt');\n if(r.boltOn!==bolt){r.bolt.setHidden_(!bolt);r.boltOn=bolt}\n if(r.level!==level)r.label.setText_(String(level));\n if(r.shade!==shade)r.label.setTextColor_(tint);\n if(r.show!==show)r.label.setHidden_(!show);\n const pulsing=style.loop&&!low;\n const changed=r.shade!==shade||r.theme!==style||r.pulsing!==pulsing;\n const recolor=changed||r.mode!==mode||r.pulsing!==pulsing;\n if(changed){\n  const ink=x=>x?color(x):tint;\n  r.label.setTextColor_(ink(style.number));r.bolt.setTextColor_(ink(style.bolt));\n  r.wifiInk=ink(style.wifi);r.dotInk=ink(style.dots);\n }\n r.pulsing=pulsing;r.theme=style;\n if(recolor||r.level!==level||r.gap!==gap){\n  const rgb=(a,b,c)=>cls('UIColor').colorWithRed_green_blue_alpha_(a/255,b/255,c/255,1);\n  const paint=mode==='green'?rgb(52,199,89):mode==='yellow'?rgb(255,204,0):mode==='red'?rgb(255,59,48):style.ring?color(style.ring):tint;\n  for(const part of r.dots){\n   const {dot,angle}=part,skip=Math.abs(angle-270)<gap;\n   if(part.skip!==skip){dot.setHidden_(skip);part.skip=skip}\n   const filled=level>0&&angle<=151.5+237*level/100;\n   if(!skip&&(recolor||filled!==part.filled)){\n    dot.setBackgroundColor_(filled?paint:tint);dot.setAlpha_(filled?1:faint);\n   }\n   part.filled=skip?null:filled;\n  }\n }\n if(!r.fan)glyphs(r);\n const wifi=state?state.wifi:-1,cell=state?state.cell:-1;\n let airplane=false;\n if(style.plane&&state&&wifi<0){\n  for(const key of ['airplaneModeEntry','airplaneEntry'])try{\n   const entry=state.data[key]();\n   if(entry){airplane=!!entry.isEnabled();break}\n  }catch(e){}\n }\n if(changed)r.plane.setTextColor_(r.wifiInk);\n if(airplane!==r.airplane){r.plane.setHidden_(!airplane);r.airplane=airplane}\n if(r.wifi!==wifi||changed)for(const [v,min] of r.fan){\n  if(r.wifi===undefined||(r.wifi<0)!==(wifi<0))v.setHidden_(wifi<0);\n  if(changed)v.setBackgroundColor_(r.wifiInk);\n  if(r.shade!==shade||(r.wifi>=min)!==(wifi>=min))v.setAlpha_(wifi>=min?1:faint);\n }\n if(r.cellBars!==cell||changed||r.hasData!==!!state)r.cell.forEach((v,i)=>{\n  if(changed||r.hasData!==!!state)v.setHidden_(!state||!style.dotsOn);\n  if(changed)v.setBackgroundColor_(r.dotInk);\n  if(r.shade!==shade||(r.cellBars>i)!==(cell>i))v.setAlpha_(cell>i?1:faint);\n });\n const refresh=full||r.hasData!==!!state||(r.wifi<0)!==(wifi<0)||(r.cellBars<0)!==(cell<0);\n Object.assign(r,{level,shade,mode,gap,show,wifi,cellBars:cell,hasData:!!state});\n if(pulsing)paintFrame(r,color(frameRGB(Date.now())));\n if(!state){if(r.stock.length)restore(r);return}\n try{\n  if(refresh||!r.stock.length||r.stock.some(v=>!v.window()||!inside(v,state.host)))hideStock(r,state);\n  else for(const v of r.stock)if(!v.isHidden())v.setHidden_(true);\n }catch(e){restore(r)}\n}\nfunction anchor(b){\n const p=b.superview();\n if(!p)return null;\n let status=null;\n for(let a=p,i=0;a&&i<16;a=a.superview(),i++){\n  if(/StatusBar[ :;>]/.test(String(a))){status=a;break}\n }\n if(!status)return null;\n let parent=p;\n try{\n  const front=status.foregroundView();\n  if(front&&inside(b,front))parent=front;\n }catch(e){}\n const point=parent.isEqual_(p)?b.center():p.convertPoint_toView_(b.center(),parent);\n if(!point||!point.every(Number.isFinite))return null;\n return {parent,point:[point[0]+style.x,point[1]+style.y],status};\n}\nfunction bar(extra,full=false){\n if(!enabled('bar'))return;\n for(const r of rings.slice()){\n  let keep=false;\n  try{keep=r.b.window()&&r.b.superview()&&r.view.superview()&&inside(r.b,r.host)&&r.view.superview().isEqual_(r.host)}catch(e){}\n  if(!keep){clearRing(r);rings.splice(rings.indexOf(r),1)}\n }\n const items=full||(!extra&&!rings.length)?find('_UIBatteryView').slice():[];\n // During transitions the new status bar may not be in the window list yet.\n if(extra&&extra.window()&&!rings.some(r=>r.status.isEqual_(extra))){\n  function collect(parent,n){\n   if(n>10)return;\n   for(const v of parent.subviews()){\n    if(rings.some(r=>r.view.isEqual_(v)))continue;\n    if(/BatteryView[ :;>]/.test(String(v))){\n     if(!items.some(x=>x.isEqual_(v)))items.push(v);\n    }else if(!v.isHidden())collect(v,n+1);\n   }\n  }\n  try{collect(extra,0)}catch(e){}\n }\n for(const r of rings)if((!extra||r.status.isEqual_(extra))&&!items.some(b=>r.b.isEqual_(b)))items.push(r.b);\n for(const b of items){\n  let r=rings.find(t=>t.b.isEqual_(b));\n  try{\n   if(!b.window()||b.window().bounds()[2]>500)continue;\n   const pos=anchor(b);\n   if(!pos)continue;\n   const charge=b.chargePercent();\n   if(!Number.isFinite(charge)||charge<0||charge>1)continue;\n   if(r&&!r.host.isEqual_(pos.parent)){\n    clearRing(r);rings.splice(rings.indexOf(r),1);r=null;\n   }\n   if(!r){\n    if(b.isHidden())continue;\n    const previous=rings.find(t=>t.status.isEqual_(pos.status));\n    if(previous){clearRing(previous);rings.splice(rings.indexOf(previous),1)}\n    r=makeRing(b,pos);\n   }\n   if(!r)continue;\n   if(!same(r.view.center(),pos.point))r.view.setCenter_(pos.point);\n   if(r.view.isHidden())r.view.setHidden_(false);\n   if(!b.isHidden())b.setHidden_(true);\n   drawSignals(r,charge,full);\n   const siblings=r.host.subviews();\n   if(siblings.length&&!siblings[siblings.length-1].isEqual_(r.view))r.host.bringSubviewToFront_(r.view);\n  }catch(e){\n   const failed=r||rings.find(t=>t.b.isEqual_(b));\n   if(failed){clearRing(failed);rings.splice(rings.indexOf(failed),1)}\n   log('DuoBar: '+e);\n  }\n }\n}\n// Keep the folder adjustment separate from Dock and icon page transforms.\nlet folderHooked=false,centered=null,folderPending=false,folderTicket=0,folderTarget=null;\nconst folderTypes=['SBFloatyFolderView','SBHFloatyFolderView'];\nfunction undoFolder(){\n const old=centered;centered=null;\n if(old)try{if(same(old.v.transform(),old.t))old.v.setTransform_(I)}catch(e){}\n}\nfunction readyFolder(){\n return active&&layout.length&&enabled('dock')&&enabled('centerFolder');\n}\nfunction alignFolder(v){\n if(!readyFolder()||!v||!v.window()||v.isHidden()||v.alpha()<.1){\n  if(centered&&(!v||centered.v.isEqual_(v)))undoFolder();\n  return;\n }\n const win=v.window(),parent=v.superview(),[x,,width,height]=win.bounds();\n if(!parent||width>=height||width>500||width<300){undoFolder();return}\n if(centered&&!centered.v.isEqual_(v))undoFolder();\n const transform=v.transform();\n if(centered&&!same(transform,centered.t))centered=null;\n if(!centered&&!same(transform,I))return;\n const [l,t,w,h]=v.bounds();\n if(w<width*.52||h<height*.22)return;\n // A fullscreen folder may contain a narrower panel. Measure its fixed viewport,\n // never a moving page, individual icon or text label.\n let panel=v;\n if(w>width*.91){\n  const children=v.subviews();\n  const candidate=children.find(c=>{\n   const [,,cw,ch]=c.bounds();\n   return !c.isHidden()&&cw>=width*.55&&cw<=width*.9&&ch>=height*.25&&ch<=height*.78;\n  });\n  if(candidate)panel=candidate;\n }\n const [px,py,pw,ph]=panel.bounds();\n const mid=panel.convertPoint_toView_([px+pw/2,py+ph/2],win);\n if(!mid||!mid.every(Number.isFinite))return;\n const delta=x+width/2-mid[0];\n if(Math.abs(delta)<.6)return;\n const a=win.convertPoint_toView_(mid,parent);\n const b=win.convertPoint_toView_([x+width/2,mid[1]],parent);\n const dx=transform[4]+b[0]-a[0];\n if(!Number.isFinite(dx)||Math.abs(dx)>width*.23||Math.abs(b[1]-a[1])>1)return;\n if(Math.abs(dx)<.6){undoFolder();return}\n const next=[1,0,0,1,dx,0];\n v.setTransform_(next);centered={v,t:next};\n}\nfunction queueFolder(v){\n if(!readyFolder())return;\n folderTarget=v;\n if(folderPending)return;\n folderPending=true;\n const ticket=folderTicket;\n after(.08,()=>{\n  if(ticket!==folderTicket)return;\n  const target=folderTarget;folderTarget=null;\n  try{alignFolder(target)}catch(e){undoFolder();log('Thư mục: '+e)}\n  finally{folderPending=false}\n });\n}\nfunction checkFolder(){\n if(!readyFolder()){undoFolder();return}\n if(centered&&(!centered.v.window()||centered.v.isHidden()))undoFolder();\n if(!centered&&!folderPending&&(!folderHooked||ticks===0)){\n  for(const name of folderTypes){\n   const v=find(name).find(f=>f.window()&&!f.isHidden()&&f.alpha()>.1);\n   if(v){queueFolder(v);break}\n  }\n }\n}\nif(typeof hook==='function')for(const name of folderTypes){\n if(!cls(name))continue;\n try{\n  hook(name,'layoutSubviews',(v,original)=>{original();queueFolder(v)});\n  folderHooked=true;\n  hook(name,'didMoveToWindow',(v,original)=>{\n   original();\n   if(v.window())queueFolder(v);\n   else{\n    if(folderTarget&&folderTarget.isEqual_(v)){folderTarget=null;folderTicket++;folderPending=false}\n    if(centered&&centered.v.isEqual_(v))undoFolder();\n   }\n  });\n  break;\n }catch(e){log('Thư mục: '+e)}\n}\n\n// Home-screen presentation only. Native layer animations end at the model position.\nlet edgeHandle=null,corner=null,swipeTarget=null,swipeReady=false;\nlet pageStart=null,lastBounce=0,lastReveal=0;\nconst dockItem=()=>layout.find(([,t])=>t[1]>0&&t[2]<0);\nfunction motionAllowed(){\n if(!enabled('motion'))return false;\n try{if(cls('NSProcessInfo').processInfo().isLowPowerModeEnabled())return false}catch(e){}\n return true;\n}\nfunction animate(v,key,values,duration,id){\n const a=cls('CAKeyframeAnimation').animationWithKeyPath_(key);\n a.setValues_(values);a.setDuration_(duration);a.setAdditive_(true);\n v.layer().addAnimation_forKey_(a,'vn.solo.'+id);\n}\nfunction listen(name,method,handler){\n if(typeof hook!=='function'||!cls(name))return false;\n try{\n  hook(name,method,(v,original,...args)=>{\n   const result=original(...args);\n   if(active)try{handler(v,...args)}catch(e){log('Solo '+method+' '+e)}\n   return result;\n  });return true;\n }catch(e){return false}\n}\n// Keep the native icon views, their hit targets, badges and edit controls together.\nlet editing=false,settling=false,editToken=0,sample=null;\nconst lockKey='vn.solo.editAngle';\nfunction unlock(entry){\n if(!entry[2])return;\n try{entry[0].layer().removeAnimationForKey_(lockKey)}catch(e){}\n entry[2]=false;\n}\nfunction releaseLocks(){for(const entry of layout)unlock(entry)}\nfunction refreshIcons(item){\n const d=item[0];\n for(let i=layout.length-1;i>=0;i--){\n  const entry=layout[i], [v,t]=entry;\n  if(t[1]>=0||inside(v,d))continue;\n  unlock(entry);\n  if(same(v.transform(),t))v.setTransform_(I);\n  layout.splice(i,1);\n }\n const current=find('SBIconView').filter(v=>inside(v,d)&&!v.isHidden());\n if(current.length>4)return;\n for(const v of current){\n  if(!layout.some(([a])=>a.isEqual_(v))&&same(v.transform(),I))\n   move(layout,v,[0,-1,1,0,0,0]);\n }\n}\nfunction pinIcons(force=false){\n const item=dockItem();\n if(!item)return;\n for(const entry of layout){\n  const [v,t]=entry;\n  if(t[1]>=0||!v.window()||!inside(v,item[0]))continue;\n  repair(entry);\n  // UIKit may supply an absolute rotation animation for jiggle. Set just\n  // the presentation angle, retaining native scale and position animations.\n  try{\n   const layer=v.layer();\n   if(!force&&entry[2]&&layer.animationForKey_(lockKey))continue;\n   const a=cls('CAKeyframeAnimation').animationWithKeyPath_('transform.rotation.z');\n   a.setValues_([-Math.PI/2,-Math.PI/2]);a.setAdditive_(false);\n   a.setDuration_(3600);layer.addAnimation_forKey_(a,lockKey);entry[2]=true;\n  }catch(e){}\n }\n}\nfunction readEditing(){\n let state=null;\n try{\n  const value=cls('SBIconController').sharedInstance().isEditing();\n  if(value===true||value===1)return true;\n  if(value===false||value===0)state=false;\n }catch(e){}\n if(sample)try{\n  if(!sample.window())sample=null;\n }catch(e){sample=null}\n if(!sample&&(editing||settling||!layout.length)){\n  try{sample=find('SBIconView').find(v=>v.window()&&!v.isHidden())}catch(e){}\n }\n if(sample){\n  for(const key of ['isEditing','isJittering','isShowingCloseBox']){\n   try{\n    const value=sample[key]();\n    if(value===true||value===1)return true;\n    if(value===false||value===0)state=false;\n   }catch(e){}\n  }\n }\n // Look for a visible icon removal control if private getters are absent.\n for(const name of ['SBIconCloseBoxView','SBIconViewRemovalButton','SBIconDeleteButton']){\n  try{\n   for(const button of find(name)){\n    if(!button.window()||button.isHidden()||button.alpha()<.1)continue;\n    let v=button.superview();\n    for(let i=0;v&&i<6;i++,v=v.superview()){\n     if(v.isHidden()||v.alpha()<.1)break;\n     if(/IconView[ :;>]/.test(String(v)))return true;\n    }\n   }\n  }catch(e){}\n }\n return state;\n}\nfunction editMode(on){\n if(on===editing)return;\n editing=on;\n const token=++editToken;\n settling=!on;\n if(on){\n  atomic(()=>pinIcons(true));\n  // Coalesce the per-icon callbacks and run after native jiggle setup.\n  after(.08,()=>{\n   if(!active||token!==editToken||!editing||!enabled('dock'))return;\n   atomic(()=>pinIcons(true));\n  });\n  return;\n }\n after(.35,()=>{\n  if(token!==editToken||!active)return;\n  if(readEditing()===true){editMode(true);return}\n  const item=dockItem();\n  try{atomic(()=>{\n   if(item){refreshIcons(item);repairDock(item)}\n  })}finally{releaseLocks();settling=false}\n  if(enabled('dock'))run();\n });\n}\nif(typeof hook==='function'){\n for(const [owner,methods] of [\n  ['SBIconController',['setIsEditing:','setIsEditing:animated:','setEditing:','setEditing:animated:']],\n  ['SBRootFolderController',['setEditing:animated:','setEditing:']],\n  ['SBIconView',['setIsEditing:animated:','setEditing:animated:','setIsJittering:','setJittering:','setShowsCloseBox:animated:']]\n ])for(const method of methods){\n  try{\n   hook(owner,method,(v,original,...args)=>{\n    const on=args[0]===true||args[0]===1;\n    if(active&&on&&!editing&&enabled('dock'))try{if(owner==='SBIconView')sample=v;editMode(true)}catch(e){log('Solo edit '+e)}\n    const result=original(...args);\n    if(active&&!on&&editing)editMode(false);\n    return result;\n   });\n  }catch(e){}\n }\n}\nfunction pageBegin(v,grid){\n if(systemMotion)return;\n if(scroll&&grid&&grid.isEqual_(scroll))pageStart=grid.contentOffset()[0];\n}\nfunction pageEnd(v,grid){\n if(systemMotion)return;\n if(!grid||!scroll||!grid.isEqual_(scroll)||centered)return;\n const start=pageStart;pageStart=null;\n const n=option('bounceSize',6,0,14),now=Date.now();\n if(!n||start===null||now-lastBounce<200||!motionAllowed())return;\n const dx=grid.contentOffset()[0]-start;\n if(Math.abs(dx)<grid.bounds()[2]*.18)return;\n lastBounce=now;\n const delta=dx>0?-n:n;\n animate(grid,'transform.translation.x',[0,delta,delta*.46,-delta*.22,0],.24,'page');\n}\nfor(const name of ['SBFolderView','SBRootFolderView']){\n listen(name,'scrollViewWillBeginDragging:',pageBegin);\n listen(name,'scrollViewDidEndDecelerating:',pageEnd);\n listen(name,'scrollViewDidEndDragging:willDecelerate:',(v,g,decel)=>{if(!decel)pageEnd(v,g)});\n}\n// Animate only the visible Home Screen, after the system cover sheet disappears.\nlisten('CSCoverSheetViewController','viewDidDisappear:',()=>{\n if(systemMotion||!enabled('reveal')||!scroll||!scroll.window()||centered||!motionAllowed())return;\n const now=Date.now();if(now-lastReveal<600)return;\n lastReveal=now;\n const speed=option('revealTime',36,20,60)/100;\n animate(scroll,'transform.translation.y',[16,8,2,-1,0],speed,'reveal');\n animate(scroll,'opacity',[-.28,-.09,0],speed*.8,'fade');\n});\n// Keep the 90 degree Dock rotation and its inverse on icons constant.\n// Only translate the parent. A named additive animation settles at zero.\nfunction slide(h,away,motion){\n const item=dockItem();\n if(!item||!item[0].isEqual_(h.d))return;\n const old=item[1],next=old.slice();\n next[4]=h.homeX+(away?h.side*(scrollSpace+12):0);\n if(!same(h.d.transform(),old)&&!same(h.d.transform(),I))return;\n let delta=old[4]-next[4];\n const layer=h.d.layer();\n try{\n  const live=layer.presentationLayer();\n  if(live&&layer.animationForKey_('vn.solo.slide'))\n   delta+=live.position()[0]-layer.position()[0];\n }catch(e){}\n try{layer.removeAnimationForKey_('vn.solo.slide')}catch(e){}\n h.d.setTransform_(next);item[1]=next;h.away=away;\n h.line.setAlpha_(away?.95:.45);\n if(motion&&motionAllowed())try{\n  animate(h.d,'position.x',[delta,delta*.56,delta*.25,delta*.08,0],.19,'slide');\n }catch(e){}\n}\nfunction removeEdge(){\n const h=edgeHandle;edgeHandle=null;\n if(!h)return;\n try{if(h.away)slide(h,false,false);\n  h.d.layer().removeAnimationForKey_('vn.solo.slide')}catch(e){}\n try{h.pad.removeFromSuperview()}catch(e){}\n}\nfunction flipDock(){\n const h=edgeHandle;\n if(!h||!h.pad.window()||!h.d.window()||centered||!enabled('edgeSwipe')||h.d.isHidden())return;\n atomic(()=>slide(h,!h.away,true));\n}\n// Use a dedicated, unattached control as the gesture's target. All other\n// refresh controls always retain their system action.\nif(typeof hook==='function'&&cls('UIRefreshControl')&&cls('UISwipeGestureRecognizer')){\n try{\n  swipeTarget=cls('UIRefreshControl').alloc().init();\n  if(swipeTarget){\n   hook('UIRefreshControl','beginRefreshing',(v,original)=>{\n    if(!v.isEqual_(swipeTarget))return original();\n    if(active)try{flipDock()}catch(e){removeEdge()}\n   });swipeReady=true;\n  }\n }catch(e){swipeReady=false}\n}\nfunction updateEdge(){\n const item=dockItem();\n if(!item||!swipeReady||!enabled('edgeSwipe')){removeEdge();return}\n const d=item[0],host=d.superview();\n if(!host||!d.window()){removeEdge();return}\n const [,,w,h]=host.bounds();\n if(edgeHandle&&edgeHandle.d.isEqual_(d)&&edgeHandle.side===scrollSide&&edgeHandle.pad.window()&&edgeHandle.pad.superview().isEqual_(host))return;\n removeEdge();\n const pad=cls('UIView').alloc().initWithFrame_([scrollSide>0?w-26:0,Math.min(h-128,h/2+d.bounds()[2]*item[1][1]/2+10),26,88]);\n const line=cls('UIView').alloc().initWithFrame_([scrollSide>0?17:5,21,4,46]);\n line.layer().setCornerRadius_(2);line.setBackgroundColor_(cls('UIColor').whiteColor());line.setAlpha_(.45);\n pad.addSubview_(line);\n for(const direction of [4,8]){\n  const gesture=cls('UISwipeGestureRecognizer').alloc().initWithTarget_action_(swipeTarget,'beginRefreshing');\n  gesture.setDirection_(direction);pad.addGestureRecognizer_(gesture);\n }\n edgeHandle={d,pad,line,side:scrollSide,away:false,homeX:item[1][4]};\n whenGone(pad,'setHidden:',1);\n host.addSubview_(pad);\n}\nfunction resetCorner(){\n if(!corner)return;\n try{if(same(corner.v.transform(),corner.t))corner.v.setTransform_(I)}catch(e){}\n corner=null;\n}\nfunction updateCorner(){\n if(!corner&&ticks%4!==0)return;\n if(!enabled('cornerSearch')||!layout.length){resetCorner();return}\n if(corner&&corner.v.window()&&corner.side===scrollSide&&same(corner.v.transform(),corner.t))return;\n resetCorner();\n for(const name of ['SBIconListPageControl','SBHSearchPillView','SBSearchPillView']){\n  for(const v of find(name)){\n   const win=v.window(),p=v.superview();\n   if(!p||!win||!scroll||!win.isEqual_(scroll.window())||v.isHidden()||!same(v.transform(),I))continue;\n   const [,,W,H]=win.bounds(),[,,w,h]=v.bounds();\n   if(w<38||w>W*.48||h<16||h>80||W>=H)continue;\n   const at=p.convertPoint_toView_(v.center(),win);\n   if(!at||at[1]<H*.62)continue;\n   const target=win.convertPoint_toView_([scrollSide>0?18+w/2:W-18-w/2,H-70],p);\n   const [x,y,pw,ph]=p.bounds();\n   if(target[0]<x+w/2||target[0]>x+pw-w/2||target[1]<y+h/2||target[1]>y+ph-h/2)continue;\n   const t=[1,0,0,1,target[0]-v.center()[0],target[1]-v.center()[1]];\n   if(!t.every(Number.isFinite))continue;\n   v.setTransform_(t);corner={v,t,side:scrollSide};return;\n  }\n }\n}\n\n// Do not write Home Screen geometry during a system zoom. A status bar\n// handoff also covers transitions whose animations live on a snapshot.\nlet ticks=0,systemMotion=true,quietUntil=0;\nfunction transitioning(){\n if(!systemMotion||!scroll||!layout.length||editing||settling)return false;\n if(Date.now()<quietUntil)return true;\n try{if(scroll.isDragging()||scroll.isDecelerating())return true}catch(e){}\n const item=dockItem();\n for(const v of [scroll,scroll.window(),item&&item[0]]){\n  if(!v)continue;\n  try{\n   const keys=v.layer().animationKeys();\n   if(keys&&keys.some(k=>/transform|position|bounds|opacity|zoom|scale/i.test(String(k))))return true;\n  }catch(e){}\n }\n for(const [v,t] of layout){\n  if(t[0]<=0)continue;\n  try{\n   const current=v.transform();\n   if(!same(current,t)&&!same(current,I))return true;\n   const keys=v.layer().animationKeys();\n   if(keys&&keys.some(k=>/transform|position|bounds|opacity|zoom|scale/i.test(String(k))))return true;\n  }catch(e){}\n }\n return false;\n}\nlet skipped=0;\nfunction periodic(){\n if(!active)return;\n let busy=false;\n try{busy=transitioning()}catch(e){}\n if(busy){\n  if(++skipped>=2){\n   skipped=0;\n   try{bar(null,false)}catch(e){log('DuoBar: '+e)}\n  }\n  return;\n }\n skipped=0;run();\n}\nfunction run(){\n if(enabled('dock')){\n  const state=readEditing();\n  if(state!==null)editMode(state);\n  // syncLayout refreshes the icon set before pinning.\n }\n try{dock()}catch(e){log('Dock: '+e)}\n try{updateEdge()}catch(e){removeEdge();log('Vuốt Dock: '+e)}\n try{updateCorner()}catch(e){resetCorner();log('Nút tìm kiếm: '+e)}\n try{checkFolder()}catch(e){undoFolder();log('Thư mục: '+e)}\n try{bar(null,ticks++%4===0)}catch(e){rings.forEach(clearRing);rings=[];log('DuoBar: '+e)}\n}\nlet active=true,generation=0,dockPrefs;\nfunction start(on){\n if(stopPulse){stopPulse();stopPulse=null}\n style=getStyle();\n systemMotion=enabled('systemMotion');\n quietUntil=0;skipped=0;pageStart=null;\n if(systemMotion&&scroll){\n  for(const id of ['page','reveal','fade'])try{scroll.layer().removeAnimationForKey_('vn.solo.'+id)}catch(e){}\n }\n active=!!on;generation++;if(!active||!enabled('dock')){sample=null;editToken++;editing=false;settling=false}folderTicket++;folderPending=false;folderTarget=null;\n if(!active||!enabled('centerFolder')||!enabled('dock'))undoFolder();\n pending=false;latest=null;lastStatus=null;if(timer){timer();timer=null}\n const next=['dock','glass','gridScale','gridY'].map(k=>String(pref(k))).join('/');\n if(!active||next!==dockPrefs)atomic(()=>{undoFolder();reset(layout);scroll=null});\n dockPrefs=next;\n if(!active||!enabled('bar')){rings.forEach(clearRing);rings=[]}\n else{\n  const k=option('diameter',34,28,40)/32;\n  for(const r of rings)try{if(!same(r.view.transform(),[k,0,0,k,0,0]))r.view.setTransform_([k,0,0,k,0,0])}catch(e){}\n }\n ticks=0;\n if(active&&(enabled('bar')||enabled('dock'))){run();timer=every(3,periodic)}\n if(active&&enabled('bar')&&style.loop){\n  const token=generation;\n  stopPulse=every(.125,()=>{\n   try{pulse(token)}catch(e){\n    if(token===generation){style.loop=false;log('Tạm dừng RGB: '+e)}\n   }\n  });\n }\n}\n// Let UIKit finish laying out its active status bar before updating the ring.\nlet pending=false,latest=null,lastStatus=null;\nif(typeof hook==='function'&&cls('STUIStatusBar'))try{\n hook('STUIStatusBar','layoutSubviews',(status,original)=>{\n  original();\n  if(!active)return;\n  if(systemMotion&&(!lastStatus||!lastStatus.isEqual_(status))){\n   quietUntil=Date.now()+600;lastStatus=status;\n  }\n  latest=status;\n  if(pending)return;\n  pending=true;const token=generation;\n  after(systemMotion ? .7 : .55,()=>{\n   if(token!==generation)return;\n   const current=latest;latest=null;\n   try{if(active&&enabled('bar'))bar(current)}catch(e){log('DuoBar: '+e)}finally{pending=false}\n  });\n });\n}catch(e){log('DuoBar: '+e)}\nonPrefs(()=>{\n start(active);\n const token=generation;\n if(active&&enabled('dock')&&scrollSide!==selectedSide())after(.45,()=>{\n  if(active&&token===generation&&enabled('dock')&&(!layout.length||scrollSide!==selectedSide())){\n   try{dock()}catch(e){log('Dock: '+e)}\n  }\n });\n});onSwitch(start);start(true);\n})();\n"
+}

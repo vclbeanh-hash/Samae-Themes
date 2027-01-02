@@ -1,10 +1,10 @@
 {
  "id": "vn.solo.home.cards",
  "name": "Solo Việt • Duo",
- "version": "0.4.0",
+ "version": "0.4.1",
  "author": "Solo Việt • Bản cộng đồng",
  "section": "Màn hình chính",
- "description": "DuoBar tùy màu, RGB và chuyển hai màu. Giữ Dock dọc và ưu tiên hoạt ảnh iOS.",
+ "description": "RGB đồng bộ cả khi sạc, 12 bảng màu và 5 công tắc riêng. Giữ Dock dọc và ưu tiên hoạt ảnh iOS.",
  "prefs": [
   {
    "key": "bar",
@@ -77,7 +77,7 @@
   },
   {
    "key": "rgb",
-   "title": "RGB chuyển màu vòng pin",
+   "title": "RGB đồng bộ DuoBar",
    "default": false,
    "kind": "switch"
   },
@@ -90,6 +90,26 @@
     "Cầu vồng",
     "Hai màu"
    ]
+  },
+  {
+   "key": "scheme",
+   "title": "Bảng màu RGB (trừ kiểu Hai màu)",
+   "kind": "choice",
+   "options": [
+    "Cầu vồng",
+    "Pastel",
+    "Cyberpunk",
+    "Cyberpunk 2077",
+    "Hoàng hôn",
+    "Đại dương",
+    "Lửa",
+    "Cực quang",
+    "Kẹo bông",
+    "Matrix",
+    "Vàng kim",
+    "Màu chính"
+   ],
+   "default": "Cầu vồng"
   },
   {
    "key": "cycle",
@@ -169,6 +189,36 @@
     "Xám",
     "Xám đậm"
    ]
+  },
+  {
+   "key": "syncRing",
+   "title": "RGB • Vòng pin",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "syncNumber",
+   "title": "RGB • Số phần trăm",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "syncWifi",
+   "title": "RGB • Wi-Fi và máy bay",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "syncDots",
+   "title": "RGB • Chấm sóng",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "syncBolt",
+   "title": "RGB • Tia sét",
+   "kind": "switch",
+   "default": true
   },
   {
    "key": "mainTone",
@@ -420,7 +470,7 @@
   },
   {
    "kind": "note",
-   "title": "Chọn HSB để dùng ba thanh màu. RGB tạm dừng khi tiết kiệm pin. Tắt màu tự động để xem RGB trong lúc sạc."
+   "title": "RGB đồng bộ ưu tiên hơn màu tự động kể cả khi sạc. Tiết kiệm pin tạm dừng RGB. Tắt RGB từng phần để dùng màu tĩnh."
   },
   {
    "key": "dock",

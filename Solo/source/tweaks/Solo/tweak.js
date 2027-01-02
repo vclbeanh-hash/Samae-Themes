@@ -160,6 +160,7 @@ function hsv(h,s,v){
  });
 }
 function color(rgb){return cls('UIColor').colorWithRed_green_blue_alpha_(rgb[0]/255,rgb[1]/255,rgb[2]/255,1)}
+const schemes={"Cầu vồng": [], "Pastel": [], "Cyberpunk": [[0, 234, 255], [239, 0, 255], [85, 51, 255]], "Cyberpunk 2077": [[250, 255, 5], [0, 239, 255], [255, 34, 78]], "Hoàng hôn": [[255, 177, 78], [255, 82, 125], [152, 86, 232]], "Đại dương": [[0, 255, 213], [30, 159, 255], [77, 94, 255]], "Lửa": [[255, 39, 0], [255, 136, 0], [255, 241, 134]], "Cực quang": [[25, 255, 156], [33, 188, 255], [185, 92, 255]], "Kẹo bông": [[255, 153, 220], [182, 165, 255], [143, 243, 255]], "Matrix": [[0, 255, 84], [10, 145, 54], [170, 255, 153]], "Vàng kim": [[255, 175, 27], [255, 241, 184], [223, 144, 48]], "Màu chính": []};
 function getStyle(){
  const names=Object.keys(palette),base=['HSB',...names];
  const custom=hsv(option('hue',205,0,360),option('sat',80,0,100)/100,option('bright',100,0,100)/100);
@@ -170,29 +171,51 @@ function getStyle(){
   if(n==='Màu chính')n=main;
   return n==='Theo iOS'?null:rgb(n);
  };
- return {ring:tone('ringTone'),number:tone('numTone'),wifi:tone('wifiTone'),dots:tone('dotTone'),bolt:tone('boltTone'),
+ return {scheme:choose('scheme',Object.keys(schemes),'Cầu vồng'),
+  main:main==='Theo iOS'?null:rgb(main),
+  sync:{ring:enabled('syncRing'),number:enabled('syncNumber'),wifi:enabled('syncWifi'),dots:enabled('syncDots'),bolt:enabled('syncBolt')},
+  ring:tone('ringTone'),number:tone('numTone'),wifi:tone('wifiTone'),dots:tone('dotTone'),bolt:tone('boltTone'),
   auto:enabled('powerTint'),dotsOn:enabled('cellDots'),plane:enabled('plane'),
   x:option('shiftX',0,-20,20),y:option('shiftY',0,-10,10),
   loop:[1,true,'1','true'].includes(pref('rgb')),speed:option('cycle',10,3,30),
   effect:choose('effect',['Cầu vồng','Hai màu'],'Cầu vồng'),
   a:rgb(choose('fadeA',base,'Xanh biển')),b:rgb(choose('fadeB',base,'Hồng'))};
 }
-function pulse(token){
- if(!active||generation!==token||!style.loop||pending||Date.now()<quietUntil)return;
- const phase=(Date.now()%(1000*style.speed))/(1000*style.speed);
+// One clock, one UIColor for every active element and status bar.
+function frameRGB(ms){
+ const phase=(ms%(1000*style.speed))/(1000*style.speed);
  const f=(1-Math.cos(2*Math.PI*phase))/2;
- const rgb=style.effect==='Hai màu'?style.a.map((a,i)=>Math.round(a+(style.b[i]-a)*f)):hsv(360*phase,.88,1);
+ const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+ if(style.effect==='Hai màu')return mix(style.a,style.b,f);
+ if(style.scheme==='Màu chính')return mix(style.main||[80,170,255],[255,255,255],.55*f);
+ const colors=schemes[style.scheme];
+ if(!colors.length)return hsv(360*phase,style.scheme==='Pastel' ? .38 : .88,1);
+ const x=phase*colors.length,i=Math.floor(x);
+ return mix(colors[i],colors[(i+1)%colors.length],x-i);
+}
+function paintFrame(r,ink){
+ const sync=style.sync;
+ if(sync.ring)for(const p of r.dots)if(p.filled&&!p.skip)p.dot.setBackgroundColor_(ink);
+ if(sync.number&&r.show)r.label.setTextColor_(ink);
+ if(sync.bolt&&r.boltOn)r.bolt.setTextColor_(ink);
+ if(sync.wifi){
+  if(r.airplane)r.plane.setTextColor_(ink);
+  else if(r.wifi>=0)for(const [v] of r.fan)v.setBackgroundColor_(ink);
+ }
+ if(sync.dots&&style.dotsOn&&r.hasData)for(const v of r.cell)v.setBackgroundColor_(ink);
+}
+function pulse(token){
+ if(!active||generation!==token||!style.loop||Date.now()<quietUntil)return;
  let ink;
  for(const r of rings){
   if(!r.pulsing)continue;
   try{
    if(!r.view.window()||!r.view.superview()||r.view.isHidden()||r.status.isHidden())continue;
-   if(!ink)ink=color(rgb);
-   for(const p of r.dots)if(p.filled&&!p.skip)p.dot.setBackgroundColor_(ink);
+   if(!ink)ink=color(frameRGB(Date.now()));
+   paintFrame(r,ink);
   }catch(e){r.pulsing=false;r.theme=null}
  }
 }
-
 function clearRing(r){
  try{r.view.removeFromSuperview()}catch(e){}
  try{r.b.setHidden_(false)}catch(e){}
@@ -307,8 +330,8 @@ function drawSignals(r,charge,full){
  if(r.level!==level)r.label.setText_(String(level));
  if(r.shade!==shade)r.label.setTextColor_(tint);
  if(r.show!==show)r.label.setHidden_(!show);
- const changed=r.shade!==shade||r.theme!==style;
- const pulsing=style.loop&&!low&&mode==='normal';
+ const pulsing=style.loop&&!low;
+ const changed=r.shade!==shade||r.theme!==style||r.pulsing!==pulsing;
  const recolor=changed||r.mode!==mode||r.pulsing!==pulsing;
  if(changed){
   const ink=x=>x?color(x):tint;
@@ -352,6 +375,7 @@ function drawSignals(r,charge,full){
  });
  const refresh=full||r.hasData!==!!state||(r.wifi<0)!==(wifi<0)||(r.cellBars<0)!==(cell<0);
  Object.assign(r,{level,shade,mode,gap,show,wifi,cellBars:cell,hasData:!!state});
+ if(pulsing)paintFrame(r,color(frameRGB(Date.now())));
  if(!state){if(r.stock.length)restore(r);return}
  try{
   if(refresh||!r.stock.length||r.stock.some(v=>!v.window()||!inside(v,state.host)))hideStock(r,state);
@@ -861,7 +885,7 @@ function start(on){
  if(active&&(enabled('bar')||enabled('dock'))){run();timer=every(3,periodic)}
  if(active&&enabled('bar')&&style.loop){
   const token=generation;
-  stopPulse=every(.25,()=>{
+  stopPulse=every(.125,()=>{
    try{pulse(token)}catch(e){
     if(token===generation){style.loop=false;log('Tạm dừng RGB: '+e)}
    }

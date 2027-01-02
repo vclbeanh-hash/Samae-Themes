@@ -5,12 +5,12 @@
   {
    "id": "vn.solo.home.cards",
    "name": "Solo Việt • Duo",
-   "version": "0.4.0",
+   "version": "0.4.1",
    "author": "Solo Việt • Bản cộng đồng",
-   "description": "DuoBar tùy màu, RGB và chuyển hai màu. Giữ Dock dọc và ưu tiên hoạt ảnh iOS.",
+   "description": "RGB đồng bộ cả khi sạc, 12 bảng màu và 5 công tắc riêng. Giữ Dock dọc và ưu tiên hoạt ảnh iOS.",
    "section": "Màn hình chính",
-   "file": "packages/vn.solo.home.cards-0.4.0.json",
-   "sha256": "3ff7c148079cdcc4a80b3351e2af26aea37abf1004f0e9309bd2ea21bb7de803"
+   "file": "packages/vn.solo.home.cards-0.4.1.json",
+   "sha256": "ba5529feca0331a9f6ebcd4ea8bca76f39b0c670e779712a39ae999605368133"
   }
  ]
 }

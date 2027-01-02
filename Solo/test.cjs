@@ -32,7 +32,7 @@ const page=new V(grid,430,760),page2=new V(grid,430,760,645),pages=[page,page2];
 page2.anchor=[0,0];
 let editingState=null;let prefs={},sw,change,run,logs=[],map={SBRootIconListView:pages,SBIconListView:pages,SBIconScrollView:[grid],SBIconView:icons,SBDockView:[d],_UIBatteryView:[b],_UIStatusBarWifiSignalView:[wifi],_UIStatusBarCellularSignalView:[cell]};
 let layoutBar,queue=[],hooks={};
-vm.runInNewContext(JSON.parse(buf).script,{Date:{now:()=>fakeTime},hook:(c,m,f)=>{hooks[c+"."+m]=f;if(c==="STUIStatusBar")layoutBar=f},after:(s,f)=>queue.push(f),pref:k=>prefs[k],cls:()=>({sharedInstance:()=>({isEditing:()=>editingState}),animationWithKeyPath_:key=>Object.assign(new V(),{key}),alloc:()=>new V(),whiteColor(){return "white"},systemFontOfSize_weight_(){},colorWithRed_green_blue_alpha_(...args){return args.slice(0,3).map(x=>Math.round(x*255)).join(",")}}),views:n=>map[n]||[],log:x=>logs.push(x),onPrefs:f=>change=f,onSwitch:f=>sw=f,whenGone(){},every:(s,f)=>{if(s===.25){pulses.add(f);return ()=>pulses.delete(f)}run=f;return ()=>run=null}});
+vm.runInNewContext(JSON.parse(buf).script,{Date:{now:()=>fakeTime},hook:(c,m,f)=>{hooks[c+"."+m]=f;if(c==="STUIStatusBar")layoutBar=f},after:(s,f)=>queue.push(f),pref:k=>prefs[k],cls:()=>({sharedInstance:()=>({isEditing:()=>editingState}),animationWithKeyPath_:key=>Object.assign(new V(),{key}),alloc:()=>new V(),whiteColor(){return "white"},systemFontOfSize_weight_(){},colorWithRed_green_blue_alpha_(...args){return args.slice(0,3).map(x=>Math.round(x*255)).join(",")}}),views:n=>map[n]||[],log:x=>logs.push(x),onPrefs:f=>change=f,onSwitch:f=>sw=f,whenGone(){},every:(s,f)=>{if(s===.125){pulses.add(f);return ()=>pulses.delete(f)}run=f;return ()=>run=null}});
 assert.deepEqual(logs,[]);assert(d.t[4]>0&&page.t[4]<0&&b.hidden&&wifi.hidden&&cell.hidden);run();
 const ring=root.children.at(-1),check=()=>ring.children.slice(-4).map(v=>v.Alpha);
 assert.deepEqual(check(),[1,1,1/3,1/3]);signal=4;strength=1;run();
@@ -91,10 +91,36 @@ fakeTime=100000;tick();assert.equal(ring.children[0].BackgroundColor,'255,59,48'
 fakeTime+=5000;tick();assert.equal(ring.children[0].BackgroundColor,'255,255,255');
 saving=true;run();tick();assert.equal(ring.children[0].BackgroundColor,'255,204,0');
 charging=1;run();tick();assert.equal(ring.children[0].BackgroundColor,'52,199,89');
-saving=false;prefs.powerTint=false;change();tick();assert.equal(ring.children[0].BackgroundColor,'255,255,255');
+saving=false;prefs.powerTint=true;prefs.cellDots=true;change();
+function synced(){
+ const ink=ring.children[0].BackgroundColor;
+ for(const v of ring.children.slice(0,48))if(!v.hidden&&v.Alpha===1)assert.equal(v.BackgroundColor,ink);
+ assert.equal(ring.children[49].TextColor,ink);
+ if(charging)assert.equal(ring.children[48].TextColor,ink);
+ for(const v of ring.children.slice(50,-5))if(!v.hidden)assert.equal(v.BackgroundColor,ink);
+ for(const v of ring.children.slice(-4))assert.equal(v.BackgroundColor,ink);
+}
+tick();synced();assert.equal(ring.children[0].BackgroundColor,'255,255,255');
+strength=-1;air=true;run();tick();assert.equal(ring.children.at(-5).TextColor,ring.children[0].BackgroundColor);
+air=false;strength=3;run();
+prefs.syncNumber=false;change();tick();assert.equal(ring.children[49].TextColor,'255,120,191');
+prefs.syncNumber=true;
+Object.assign(prefs,{syncRing:false,syncWifi:false,syncDots:false,syncBolt:false});
+change();tick();
+assert.equal(ring.children[0].BackgroundColor,'52,199,89');
+assert.equal(ring.children[48].TextColor,'0,0,0');
+assert.equal(ring.children[50].BackgroundColor,'255,255,255');
+assert.equal(ring.children.at(-1).BackgroundColor,'0,138,255');
+Object.assign(prefs,{syncRing:true,syncWifi:true,syncDots:true,syncBolt:true});
+prefs.effect='Cầu vồng';
+for(const scheme of pkg.prefs.find(x=>x.key==='scheme').options){
+ prefs.scheme=scheme;change();
+ for(let i=0;i<80;i++){fakeTime+=125;tick();synced()}
+}
+prefs.scheme='Cầu vồng';change();
 charging=0;prefs.effect='Cầu vồng';change();
 for(let i=0;i<1000;i++){
- fakeTime+=250;tick();
+ fakeTime+=125;tick();
  if(i%10===0)change();
  assert.equal(pulses.size,1);
  assert.equal(root.children.at(-1),ring);

@@ -1,12 +1,14 @@
-# Solo Việt • Duo 0.4.0
+# Solo Việt • Duo 0.4.1
 
 Bản thử trên nền 0.3.10. Dùng riêng một tiện ích thay vòng pin tại một thời điểm. Nếu đang dùng Duo27 của ZYN, tắt Duo27 trước khi bật DuoBar của Solo để tránh hai tiện ích cùng thay đổi thanh trạng thái.
 
 ## Màu DuoBar
 
 - Chọn màu chính trong 26 màu, chọn theo iOS hoặc chọn HSB rồi chỉnh sắc độ, độ bão hòa và độ sáng. Có thể đặt màu riêng cho vòng, số pin, Wi-Fi và máy bay, chấm sóng và tia sét.
-- RGB mặc định tắt. Khi bật, phần đã nạp của vòng pin đổi màu theo cầu vồng hoặc chuyển giữa hai màu. Mỗi chu kỳ kéo dài từ 3 đến 30 giây. Hiệu ứng cập nhật tối đa 4 lần mỗi giây và tạm dừng khi tiết kiệm pin.
-- Màu tự động ưu tiên trạng thái cắm điện, tiết kiệm pin, pin yếu và tùy chọn xanh trên 20%. Tắt màu tự động nếu muốn giữ màu riêng hoặc RGB trong lúc sạc.
+- Bật **RGB đồng bộ DuoBar**. Cả năm công tắc thành phần mặc định bật. Vòng pin, phần trăm, Wi-Fi hoặc máy bay, chấm sóng và tia sét dùng chung màu ở mỗi nhịp, kể cả khi sạc. Phần chưa nạp và mức sóng yếu vẫn có độ sáng khác để phân biệt trạng thái.
+- Chọn **Cầu vồng** để dùng một trong 12 bảng màu hoặc **Hai màu** để chuyển qua lại giữa màu đầu và cuối. Thời gian một chu kỳ từ 3 đến 30 giây. RGB dùng chung một bộ hẹn giờ, tối đa 8 nhịp mỗi giây. Tiết kiệm pin tạm dừng RGB.
+- Tắt RGB riêng từng phần để dùng màu tĩnh. Khi RGB của vòng pin tắt, màu tự động có thể ưu tiên trạng thái sạc, tiết kiệm pin, pin yếu và tùy chọn xanh trên 20%.
+- Nếu nâng cấp từ 0.4.0, kiểm tra lại công tắc RGB chính vì Solo giữ cài đặt cũ. Đây là bản triển khai độc lập của kiểu đồng bộ, chưa đối chiếu từng khung hình với Duo27.
 - Có thể dịch vòng ngang 20 điểm và dọc 10 điểm theo mỗi hướng. Đưa hai thanh về 0 nếu bị cắt. Ký hiệu máy bay phụ thuộc dữ liệu iOS cung cấp khi Wi-Fi tắt. iOS có thể vẫn hiện ký hiệu riêng.
 - Nếu gặp lỗi hiển thị, tắt RGB rồi tắt DuoBar. Có thể quay lại [nguồn 0.3.10](https://raw.githubusercontent.com/vclbeanh-hash/Samae-Themes/4469c63425550834b579d6a377fa72ffaa88687e/Solo/repo.json).
 
